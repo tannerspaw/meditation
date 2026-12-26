@@ -368,6 +368,7 @@ function resize(){
  style.setProperty('--vh',h/100+'px')
  style.setProperty('--vw',w/100+'px')
  document.body.classList.toggle('landscape',w>h && h<=540)
+ document.body.classList.toggle("compactSheet",h<470 && w<540)
  C.aspect=w/h
  C.updateProjectionMatrix()
  R.setPixelRatio(scale)

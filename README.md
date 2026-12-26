@@ -1,6 +1,6 @@
 # Purrvana
 
-A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android app bundles the web app and its local audio. YouTube playback requires connectivity and a video that permits embedding. Imported files and links last for the current session.
+A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android app bundles the web app and its local audio. Start a video in Music, then minimize the panel to keep watching during a session. Drag the YouTube bar to reposition the player. The expand button reopens Music and × stops the video. YouTube playback requires connectivity and a video that permits embedding. Imported audio is copied into IndexedDB in the app’s local storage. YouTube imports store only video IDs. Select an imported track and tap Remove twice to delete the local entry. Removing the app or clearing its storage removes the library. Keep original files as a backup. The HTML version stores its library separately per browser and origin.
 
 ## Web
 

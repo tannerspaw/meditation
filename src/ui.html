@@ -6,9 +6,15 @@
 <button id="sound" aria-controls="playerBox" aria-expanded="false" aria-haspopup="dialog"><i data-icon="music"></i>Music</button>
 </nav>
 <div id="shade" aria-hidden="true"></div>
+<section id="dock" hidden aria-label="YouTube">
+  <div class="videoBar">
+    <div id="grip" title="Drag to move"><span></span>YouTube</div>
+    <button id="expandVideo" aria-label="Open music controls" data-icon="expand"></button>
+    <button id="stopVideo" aria-label="Stop and close video">×</button>
+  </div>
+</section>
 <dialog id="playerBox" aria-label="Music">
-<div class="flex"><h2>Music</h2><button class="cross" aria-label="Close music" onclick="playerBox.close()">×</button></div>
-<section id="dock" hidden><div id="embedMusic"></div></section>
+<div class="flex"><h2>Music</h2><button id="collapseMusic" class="cross" aria-label="Close music" onclick="playerBox.close()">×</button></div>
 <div class="track"><i data-icon="music"></i><div><strong id="nowTitle"></strong><div id="byline"></div></div></div>
 <input aria-label="Seek" id="seekTrack" type="range" min="0" max="1" step=".1" value="0">
 <div class="flex times"><output id="elapsed">0:00</output><output id="total">0:00</output></div>
@@ -19,6 +25,10 @@
 </div>
 <label class="volume">Volume<input id="musicLevel" type="range" min="0" max="100" value="25"><output>25%</output></label>
 <label class="library">Your tracks<select id="trackChoice"></select></label>
+<div class="flex savedRow" hidden id="savedRow">
+ <span id="saveState"></span><button id="removeTrack">Remove</button>
+</div>
+<div id="libraryNotice" role="status"></div>
 <div class="flex imports">
 <button onclick="files.click()"><i data-icon="add"></i>Audio file</button>
 <input hidden type="file" accept="audio/*" multiple id="files">

@@ -14,6 +14,7 @@ function view(which){
 if(which===1)settings.show();else settings.close()
 open.hidden=which!==0;form.hidden=which!==1;session.hidden=which!==2
 open.setAttribute('aria-expanded',which!==0);ui.classList.toggle('active',which===2)
+placeVideo()
 }
 open.onclick=()=>view(1);el('dismiss').onclick=()=>view(0)
 const clock=()=>audio?audio.currentTime:performance.now()/1000

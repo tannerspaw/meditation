@@ -1,4 +1,5 @@
 const icons={
+ expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
  home:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
  zoom:'M16 16l5 5M10.5 7v7M7 10.5h7M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z',
  pause:'M7 5h3v14H7zM14 5h3v14h-3z',
@@ -52,7 +53,7 @@ function openMusic(){
  if(settings.open)dismiss.click()
  player.show()
  syncSheets()
- if(!dock.hidden)selectTrack(current)
+ placeVideo()
 }
 sound.onclick=()=>player.open?player.close():openMusic()
 function timerLabel(t){
@@ -78,17 +79,23 @@ async function playSong(){
 }
 transport.onclick=()=>localSong.paused?playSong():localSong.pause()
 let initialSrc
-function selectTrack(i){
+function selectTrack(i,autoplay=true){
  initialSrc??=localSong.src
  localSong.pause()
  current=i
+ updateLibraryControls()
  choice.value=i
  msg.textContent=''
  streaming=false
  refreshTrack()
  const id=tracks[i][0], online=!id.startsWith('blob:')&&id!=='local'
- dock.replaceChildren()
+ if(online && dock.dataset.track===id)return
+ dock.querySelector('iframe')?.remove()
+ dock.dataset.track=online?id:''
  dock.hidden=!online
+ const collapse=$id("collapseMusic")
+ collapse.textContent=online?"⌄":"×"
+ collapse.setAttribute("aria-label",online?"Minimize video":"Close music")
  for(const el of [seek,transport,player.querySelector('.times'),player.querySelector('.volume')])el.hidden=online
  if(online){
   const frame=document.createElement('iframe')
@@ -96,32 +103,66 @@ function selectTrack(i){
   frame.allow='fullscreen; encrypted-media'
   frame.src='https://www.youtube.com/embed/'+id+'?playsinline=1'
   dock.append(frame)
-  msg.textContent='YouTube plays while Music is open. Internet access required.'
+  placeVideo()
  }else{
   localSong.src=i===0?initialSrc:id
-  playSong()
+  if(autoplay)playSong()
+  else localSong.load()
  }
 }
-player.onclose=()=>{if(!player.open)dock.replaceChildren()}
+
 choice.onchange=()=>selectTrack(+choice.value)
 prevSong.onclick=()=>selectTrack((current+tracks.length-1)%tracks.length)
 nextSong.onclick=()=>selectTrack((current+1)%tracks.length)
-function appendTrack(row){addOption(row,tracks.push(row)-1)}
-files.onchange=()=>{
- const start=tracks.length
- for(const file of files.files)appendTrack([URL.createObjectURL(file),file.name,'On device'])
- if(start<tracks.length)selectTrack(start)
- files.value=''
-}
-linkForm.onsubmit=e=>{
- e.preventDefault()
- const u=new URL(videoUrl.value),host=u.hostname.replace(/^(www\.|m\.|music\.)/,'')
- const id=host==='youtu.be'?u.pathname.slice(1):host==='youtube.com'?(u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]):''
- if(!/^https?:$/.test(u.protocol)||!id||!/^[-\w]{11}$/.test(id)){msg.textContent='Enter a valid YouTube video link.';return}
- let i=tracks.findIndex(t=>t[0]===id)
- if(i===-1){i=tracks.length;appendTrack([id,'YouTube · '+id,'YouTube'])}
- linkForm.hidden=true
- linkForm.reset()
- selectTrack(i)
-}
 refreshTrack()
+
+// Keep the iframe mounted outside both sheets. Moving it between parents
+// would reload the embed and discard the user's playback position.
+const grip=$id('grip'), expandVideo=$id('expandVideo')
+let videoPosition=null, videoDrag=null
+function placeVideo(){
+ if(dock.hidden)return
+ const sheet=player.open||settings.open
+ const wide=document.body.classList.contains('landscape')
+ const active=!session.hidden
+ const bodyRect=document.body.getBoundingClientRect()
+ const gap=viewHeight<340?0:8
+ const left=gap
+ let right=viewWidth-dock.offsetWidth-gap
+ let top=gap
+ let bottom=nav.getBoundingClientRect().top-bodyRect.top-dock.offsetHeight-gap
+ if(sheet){
+  top=bottom=gap
+  right=wide?left:(viewWidth-dock.offsetWidth)/2
+ }else if(wide){
+  right=Math.min(right,Math.floor(viewWidth*.54)-dock.offsetWidth)
+ }else if(active){
+  top=orb.getBoundingClientRect().bottom-bodyRect.top+4
+  bottom=soundPanel.getBoundingClientRect().top-bodyRect.top-dock.offsetHeight-4
+ }else{
+  bottom=openGuide.getBoundingClientRect().top-bodyRect.top-dock.offsetHeight-gap
+ }
+ const x=sheet?right:videoPosition?.x??(wide?left:right)
+ const y=sheet?top:videoPosition?.y??(active?bottom:top)
+ dock.style.left=Math.max(left,Math.min(right,x))+'px'
+ dock.style.top=Math.max(top,Math.min(bottom,y))+'px'
+}
+grip.onpointerdown=e=>{
+ if(player.open||settings.open||!e.isPrimary)return
+ grip.setPointerCapture(e.pointerId)
+ videoDrag={x:e.clientX-dock.offsetLeft,y:e.clientY-dock.offsetTop}
+}
+grip.onpointermove=e=>{
+ if(!videoDrag||!grip.hasPointerCapture(e.pointerId))return
+ videoPosition={x:e.clientX-videoDrag.x,y:e.clientY-videoDrag.y}
+ placeVideo()
+}
+grip.onlostpointercapture=()=>videoDrag=null
+expandVideo.onclick=openMusic
+$id('stopVideo').onclick=()=>{
+ selectTrack(0,false)
+ videoPosition=null
+}
+const videoLayout=new ResizeObserver(placeVideo)
+for(const el of [document.body,dock,orb,soundPanel,openGuide])videoLayout.observe(el)
+for(const sheet of [player,settings])sheet.addEventListener('close',placeVideo)

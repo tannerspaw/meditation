@@ -1,4 +1,6 @@
 const icons={
+ speaker:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12',
+ silent:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
  expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
  home:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
  zoom:'M16 16l5 5M10.5 7v7M7 10.5h7M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z',
@@ -52,6 +54,7 @@ function refreshTrack(){
 function openMusic(){
  if(settings.open)dismiss.click()
  player.show()
+ refreshVideoLabels()
  syncSheets()
  placeVideo()
 }
@@ -89,8 +92,9 @@ function selectTrack(i,autoplay=true){
  streaming=false
  refreshTrack()
  const id=tracks[i][0], online=!id.startsWith('blob:')&&id!=='local'
+ if(online)lookupVideo(tracks[i])
  if(online && dock.dataset.track===id)return
- dock.querySelector('iframe')?.remove()
+ youtubeAudio.detach()
  dock.dataset.track=online?id:''
  dock.hidden=!online
  const collapse=$id("collapseMusic")
@@ -101,8 +105,11 @@ function selectTrack(i,autoplay=true){
   const frame=document.createElement('iframe')
   frame.title='YouTube player'
   frame.allow='fullscreen; encrypted-media'
-  frame.src='https://www.youtube.com/embed/'+id+'?playsinline=1'
+  const params=new URLSearchParams({playsinline:'1',enablejsapi:'1'})
+  if(location.origin!=='null')params.set('origin',location.origin)
+  frame.src='https://www.youtube.com/embed/'+id+'?'+params
   dock.append(frame)
+  youtubeAudio.attach(frame)
   placeVideo()
  }else{
   localSong.src=i===0?initialSrc:id

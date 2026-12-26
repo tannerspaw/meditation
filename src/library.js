@@ -13,9 +13,12 @@ function transaction(mode,operation){
 }
 function appendRecord(record,state){
  const source=record.video||URL.createObjectURL(record.audio)
- const artist=record.video?'YouTube':'On device'
+ const artist=record.video?(record.author||'YouTube'):'On device'
+ // Older libraries used the raw video ID as the label.
+ if(record.video&&!record.author)record.name='Saved video '+(tracks.length-builtInCount+1)
  const row=[source,record.name,artist,{key:record.key,state}]
  tracks.push(row)
+ if(record.video)row[3].videoRecord=record
  addOption(row,tracks.length-1)
  return row
 }
@@ -82,7 +85,7 @@ linkForm.onsubmit=async e=>{
  await libraryReady
  libraryNotice.textContent=''
  const preset=tracks.slice(0,builtInCount).findIndex(t=>t[0]===id)
- const index=preset>=0?preset:importRecord({key:'video:'+id,video:id,name:'YouTube · '+id})
+ const index=preset>=0?preset:importRecord({key:'video:'+id,video:id,name:'Saved video'})
  linkForm.hidden=true
  linkForm.reset()
  selectTrack(index)
@@ -95,6 +98,7 @@ removeTrack.onclick=async()=>{
   return
  }
  removeTrack.disabled=true
+ info.deleting=true
  try{
   if(info.state!=='Session only')await transaction('readwrite',store=>store.delete(info.key))
   const index=tracks.indexOf(row)
@@ -107,8 +111,56 @@ removeTrack.onclick=async()=>{
   if(row[0].startsWith('blob:'))URL.revokeObjectURL(row[0])
   libraryNotice.textContent=''
  }catch{
+  info.deleting=false
   libraryNotice.textContent='Could not remove this track. Please try again.'
  }
  updateLibraryControls()
 }
 player.addEventListener('close',updateLibraryControls)
+
+// Refresh missing entries when Music opens, keeping startup offline.
+function labelVideo(row,title,author){
+ const info=row?.[3], record=info?.videoRecord
+ const index=tracks.indexOf(row)
+ if(!record||index<0||info.deleting||record.author)return
+ if(typeof title!=='string'||typeof author!=='string'||!title.trim()||!author.trim())return
+ row[1]=record.name=title.trim()
+ row[2]=record.author=author.trim()
+ choice.options[index].textContent=row[1]+' · '+row[2]
+ if(row===tracks[current])refreshTrack()
+ if(libraryDB&&info.state!=='Session only'){
+  transaction('readwrite',store=>store.put(record)).catch(()=>{
+   libraryNotice.textContent='The video name could not be saved. Your link is still available.'
+  })
+ }
+}
+async function lookupVideo(row){
+ const info=row[3], record=info?.videoRecord
+ if(!record||record.author||info.loading||info.deleting)return
+ info.loading=true
+ const abort=new AbortController()
+ const timeout=setTimeout(()=>abort.abort(),9000)
+ try{
+  const url=location.origin==='https://appassets.androidplatform.net'
+   ? '/metadata/'+record.video
+   : 'https://www.youtube.com/oembed?'+new URLSearchParams({
+      url:'https://www.youtube.com/watch?v='+record.video,format:'json'})
+  const response=await fetch(url,{signal:abort.signal,credentials:'omit'})
+  if(response.ok){
+   const data=await response.json()
+   labelVideo(row,data.title,data.author_name)
+  }
+ }catch{
+  // Offline or restricted videos retain a readable numbered label.
+ }finally{
+  clearTimeout(timeout)
+  info.loading=false
+ }
+}
+async function refreshVideoLabels(){
+ await libraryReady
+ for(const row of tracks.slice(builtInCount)){
+  if(!player.open)break
+  await lookupVideo(row)
+ }
+}

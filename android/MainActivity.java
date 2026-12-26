@@ -9,6 +9,8 @@ import android.os.Bundle;
 import android.view.WindowInsets;
 import android.webkit.*;
 import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 
 public final class MainActivity extends Activity {
@@ -43,7 +45,10 @@ public final class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                if (!HOME.equals(req.getUrl().toString())) return null;
+                String url = req.getUrl().toString();
+                String prefix = "https://appassets.androidplatform.net/metadata/";
+                if (url.startsWith(prefix)) return videoMetadata(url.substring(prefix.length()));
+                if (!HOME.equals(url)) return null;
                 try {
                     return new WebResourceResponse("text/html", "UTF-8", getAssets().open("Purrvana.html"));
                 } catch (IOException e) {
@@ -73,6 +78,29 @@ public final class MainActivity extends Activity {
             }
         });
         web.loadUrl(HOME);
+    }
+
+    // WebView runs shouldInterceptRequest off the UI thread. Only resolve a
+    // validated video ID at the fixed YouTube endpoint, never a supplied URL.
+    private WebResourceResponse videoMetadata(String id) {
+        WebResourceResponse missing = new WebResourceResponse("application/json", "UTF-8", null);
+        if (!id.matches("[a-zA-Z0-9_-]{11}")) return missing;
+        HttpURLConnection request = null;
+        try {
+            URL endpoint = new URL("https://www.youtube.com/oembed?format=json&url="
+                    + Uri.encode("https://www.youtube.com/watch?v=" + id));
+            request = (HttpURLConnection) endpoint.openConnection();
+            request.setInstanceFollowRedirects(false);
+            request.setConnectTimeout(3500);
+            request.setReadTimeout(4000);
+            if (request.getResponseCode() == 200) {
+                return new WebResourceResponse("application/json", "UTF-8", request.getInputStream());
+            }
+        } catch (IOException ignored) {
+            // The embed can still supply a title after playback starts.
+        }
+        if (request != null) request.disconnect();
+        return missing;
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {

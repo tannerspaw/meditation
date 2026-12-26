@@ -1,6 +1,19 @@
 # Purrvana
 
-A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android app bundles the web app and its local audio. Start a video in Music, then minimize the panel to keep watching during a session. Drag the YouTube bar to reposition the player. The expand button reopens Music and × stops the video. YouTube playback requires connectivity and a video that permits embedding. Imported audio is copied into IndexedDB in the app’s local storage. The speaker and slider control YouTube separately from the meditation bell. The app remembers the level and mute state locally. Some devices may require the system volume controls.
+A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android app bundles the web app and its local audio.
+
+## Screenshots
+
+<p align="center">
+  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="200" alt="Tanner meditating at sunset on the Purrvana home screen"></a>
+  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="200" alt="Breathing patterns and meditation bell settings"></a>
+  <a href="docs/screenshots/timer.png"><img src="docs/screenshots/timer.png" width="200" alt="Active breathing session with the flower countdown and bell controls"></a>
+  <a href="docs/screenshots/music.png"><img src="docs/screenshots/music.png" width="200" alt="Music player with audio file and YouTube import buttons"></a>
+</p>
+
+## Music and saved tracks
+
+Start a video in Music, then minimize the panel to keep watching during a session. Drag the YouTube bar to reposition the player. The expand button reopens Music and × stops the video. YouTube playback requires connectivity and a video that permits embedding. Imported audio is copied into IndexedDB in the app’s local storage. The speaker and slider control YouTube separately from the meditation bell. The app remembers the level and mute state locally. Some devices may require the system volume controls.
 
 YouTube imports save the video ID and cache the title and channel from YouTube oEmbed or the embedded player. Opening Music requests missing metadata from YouTube. Offline links keep a numbered label until a lookup succeeds. Select an imported track and tap Remove twice to delete the local entry. Removing the app or clearing its storage removes the library. Keep original files as a backup. The HTML version stores its library separately per browser and origin.
 

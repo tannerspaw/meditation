@@ -106,10 +106,10 @@ function tick(b,dt){
 if(active&&playing)draw()
 let easing=1-Math.exp(-dt*5)
 mix+=((active?1:0)-mix)*easing
-let mobile=matchMedia('(max-aspect-ratio:6/5),(max-width:670px)').matches&&!matchMedia('(max-height:460px) and (orientation:landscape)').matches
+let mobile=!document.body.classList.contains('landscape')
 let offset=active?(mobile?-.026:.09):.045
 shift+=(offset-shift)*easing
-C.setViewOffset(innerWidth,innerHeight,active&&!mobile?innerWidth*.18:0,shift*innerHeight,innerWidth,innerHeight)
+C.setViewOffset(viewWidth,viewHeight,active&&!mobile?viewWidth*.18:0,shift*viewHeight,viewWidth,viewHeight)
 return b*(1-mix)+(level*2-1)*1.32*mix
 }
 return tick
@@ -138,7 +138,7 @@ petals.forEach(([p,f,z,k],i)=>{let u=(f+t/tau*(7+i%6))%1;p.position.set(-5+10*u+
 dust.forEach(([p,v],i)=>{p.position.set(v.x+.31*sin(11*t+i),v.y+.18*sin(22*t+i),v.z);p.scale.setScalar(.018*(1+sin(28*t+i)))})
 az+=(A-az)*speed;el+=(E-el)*speed;dist+=(D-dist)*speed;target+=(H-target)*speed
 let d=dist*Math.max(1,.79/C.aspect)
-if(breathUI.classList.contains('active'))d*=(innerWidth>innerHeight?1.15:Math.max(1.18,innerWidth/innerHeight*2.5))
+if(breathUI.classList.contains('active'))d*=(viewWidth>viewHeight?1.15:Math.max(1.18,viewWidth/viewHeight*2.5))
 moveCamera(d,dt);sky.position.copy(C.position)
 R.render(S,C)
 if(!shown&&(tex.image||skyFailed)){

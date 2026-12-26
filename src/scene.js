@@ -350,8 +350,34 @@ let lights=new T.SpriteMaterial({map:glow,color:0xffe6a2,transparent:true,blendi
 for(let i=0;i<91;i++){let p=put(S,new T.Sprite(lights),rand()*8-4,rand()*3,rand()*5-3);dust.push([p,p.position.clone()])}
 let az=.08,el=.088,dist=5.88,target=1.39,A=az,E=el,D=dist,H=target,playing=true,time=0,last=performance.now(),nav=document.querySelector('nav'),timer
 
-function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setPixelRatio(Math.min(1.65,devicePixelRatio));R.setSize(innerWidth,innerHeight)}
-resize();onresize=resize
+// Keep the canvas, camera and fixed controls inside the same visible rectangle.
+const viewport = window.visualViewport
+let viewWidth, viewHeight, renderScale
+function resize(){
+ const w = Math.max(1, Math.floor(viewport?.width || document.documentElement.clientWidth))
+ const h = Math.max(1, Math.floor(viewport?.height || document.documentElement.clientHeight))
+ const scale = Math.min(1.65, devicePixelRatio)
+ const style = document.body.style
+ style.transform = 'translate('+(viewport?.offsetLeft || 0)+'px,'+(viewport?.offsetTop || 0)+'px)'
+ if(w===viewWidth && h===viewHeight && scale===renderScale)return
+ viewWidth=w
+ viewHeight=h
+ renderScale=scale
+ style.width=w+'px'
+ style.height=h+'px'
+ style.setProperty('--vh',h/100+'px')
+ style.setProperty('--vw',w/100+'px')
+ document.body.classList.toggle('landscape',w>h && h<=540)
+ C.aspect=w/h
+ C.updateProjectionMatrix()
+ R.setPixelRatio(scale)
+ R.setSize(w,h)
+}
+resize()
+window.addEventListener('resize',resize)
+viewport?.addEventListener('resize',resize)
+viewport?.addEventListener('scroll',resize)
+window.addEventListener('pageshow',resize)
 let fingers=new Map(),canvas=R.domElement,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),zoom=f=>{D=clamp(D*f,1.52,10);H=1.39+.62*clamp((5.88-D)/3.46,0,1)}
 let tap=null
 const ray=new T.Raycaster()

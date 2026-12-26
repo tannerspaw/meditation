@@ -22,7 +22,8 @@ public final class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xff131d19);
         android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-        frame.addView(web);
+        frame.addView(web, android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT);
         if (Build.VERSION.SDK_INT >= 35) {
             frame.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
@@ -33,6 +34,9 @@ public final class MainActivity extends Activity {
         }
         setContentView(frame);
         WebSettings settings = web.getSettings();
+        // Honor the HTML device-width viewport at the current Android display density.
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);

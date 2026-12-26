@@ -1,28 +1,30 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{--ink:#38253a;--plum:#743f70;--soft:#efdeee;--paper:#fff5f7;--base:calc(82px + env(safe-area-inset-bottom));font:15px/1.4 system-ui,sans-serif;color:var(--ink)}
-body{margin:0;overflow:hidden;background:#ffe4cf}
+html{overflow:hidden}
+/* A transformed body anchors fixed descendants to the visual viewport. */
+body{position:fixed;top:0;left:0;width:100%;height:100%;transform:translate(0,0);--vw:1vw;--vh:1vh;margin:0;overflow:hidden;background:#ffe4cf}
 canvas{display:block;touch-action:none}
 button,input,select{font:inherit;color:inherit;border:0;accent-color:var(--plum)}
 button,i,.flex,.volume,.transport,.track,.opt,#sessionControls{display:flex;align-items:center;justify-content:center;gap:9px}
 button{background:none;font-weight:600;min-height:48px;border-radius:40px;cursor:pointer;padding:0 14px;touch-action:manipulation;transition:background .18s,border-radius .2s,scale .18s}
 button:active{scale:.95;background:#743f7020}
 svg{width:24px;height:24px;display:block}
-header{position:fixed;top:calc(6vh + env(safe-area-inset-top));width:100%;text-align:center;font:clamp(27px,8vw,42px) Georgia,serif;letter-spacing:-1px;pointer-events:none}
+header{position:fixed;top:calc(6 * var(--vh) + env(safe-area-inset-top));width:100%;text-align:center;font:clamp(27px,calc(8 * var(--vw)),42px) Georgia,serif;letter-spacing:-1px;pointer-events:none}
 nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;height:var(--base);padding:6px 0 env(safe-area-inset-bottom);background:#fff2f6;box-shadow:0 -3px 30px #45213c10}
 nav button{width:min(25%,145px);padding:0;flex-direction:column;gap:4px;font-size:13px;font-weight:550}
 nav i{width:62px;height:34px;border-radius:25px;transition:background .2s}
 nav button[aria-pressed=true] i{background:#ebc9e9;color:#50254c}
 #openGuide{position:fixed;bottom:calc(var(--base) + 19px);right:max(20px,env(safe-area-inset-right));border-radius:22px;background:#ffd6ba;color:#552836;font-size:18px;height:62px;padding:0 24px;box-shadow:0 4px 14px #28102c40}
 #openGuide svg{width:27px;height:27px}
-dialog{color:inherit;background:var(--paper);border:0;border-radius:34px 34px 0 0;padding:12px clamp(16px,5.5vw,28px) max(24px,env(safe-area-inset-bottom));width:min(100%,500px);max-width:100%;position:fixed;inset:0 0 var(--base);max-height:calc(100dvh - var(--base) - 12px - env(safe-area-inset-top));overflow:auto;z-index:3;margin:auto auto 0;overscroll-behavior:contain}
+dialog{color:inherit;background:var(--paper);border:0;border-radius:34px 34px 0 0;padding:12px clamp(16px,calc(5.5 * var(--vw)),28px) max(24px,env(safe-area-inset-bottom));width:min(100%,500px);max-width:100%;position:fixed;inset:0 0 var(--base);max-height:calc(100% - var(--base) - 12px - env(safe-area-inset-top));overflow:auto;z-index:3;margin:auto auto 0;overscroll-behavior:contain}
 dialog[open]{animation:rise .25s ease-out}
 @keyframes rise{from{transform:translateY(25%);opacity:.3}}
 dialog:before{content:'';display:block;width:36px;height:4px;background:#bfabbc;border-radius:3px;margin:0 auto 12px}
 
 .flex,.volume{justify-content:space-between}
 .cross{font:28px system-ui;width:48px;background:#f3e5ef}
-h2{font-weight:580;font-size:clamp(21px,6vw,27px);letter-spacing:-.7px;margin:0}
+h2{font-weight:580;font-size:clamp(21px,calc(6 * var(--vw)),27px);letter-spacing:-.7px;margin:0}
 p{margin:8px 0 18px}
 #patterns{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 #patterns button,.imports button,#linkForm button{background:var(--soft);border-radius:16px;font-size:16px;min-height:52px}
@@ -40,7 +42,7 @@ input[type=range]{width:100%;flex:1;min-width:0;height:48px;margin:0}
 #numbers label{width:31%;font-size:14px}
 input[type=number],select,input[type=url]{width:100%;min-width:0;background:#f4e7f0;border-radius:14px;padding:12px;font-size:16px;min-height:50px;margin-top:4px}
 body:has(.active) header,body:has(#near[aria-pressed=true]) header{display:none}
-#orb{position:fixed;left:50%;transform:translateX(-50%);top:max(2vh,env(safe-area-inset-top));width:min(66vw,31dvh,300px);aspect-ratio:1;padding:0;filter:drop-shadow(0 5px 16px #39265554);container-type:inline-size}
+#orb{position:fixed;left:50%;transform:translateX(-50%);top:max(calc(2 * var(--vh)),env(safe-area-inset-top));width:min(calc(66 * var(--vw)),calc(31 * var(--vh)),300px);aspect-ratio:1;padding:0;filter:drop-shadow(0 5px 16px #39265554);container-type:inline-size}
 #orb svg,#phaseText{position:absolute;inset:0;width:100%;height:100%}
 #phaseText{display:grid;place-content:center;color:white}
 #seconds{font:500 19cqw/1 system-ui}
@@ -61,12 +63,11 @@ select{font-size:14px;font-weight:450;text-overflow:ellipsis}
 .imports button{flex:1;padding:0 6px;gap:5px;font-size:15px}
 #linkForm,#audioNotice:not(:empty){margin-top:12px}
 #dock iframe{width:100%;height:210px;border:0;margin-top:12px;border-radius:16px}
-@media(max-height:540px) and (orientation:landscape){
- :root{--base:68px}header{display:none}
- #orb{width:min(30vw,49dvh);left:77%;top:1vh}
- #soundPanel{left:77%;width:44%;padding:4px 8px;bottom:var(--base)}
- #sessionControls button{padding:0 5px}
-}
+
+ body.landscape{--base:68px}body.landscape header{display:none}
+ body.landscape #orb{width:min(calc(30 * var(--vw)),calc(49 * var(--vh)),calc(99 * var(--vh) - var(--base) - 112px));left:77%;top:var(--vh)}
+ body.landscape #soundPanel{left:77%;width:44%;padding:4px 8px;bottom:var(--base)}
+ body.landscape #sessionControls button{padding:0 5px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Dark theme */
 :root{color-scheme:dark;--ink:#edf5ef;--plum:#97e5b5;--soft:#32443d;--paper:#18211e;--on-green:#073820}
@@ -102,5 +103,5 @@ body:has(#playerBox[open]) nav button[aria-pressed=true] i{background:none;color
 #cloud stop{stop-color:#0e3027}
 #dawn{background:linear-gradient(#233c40,#568269);color:#e9fff3}
 #dawnSun{background:#b9ffd0;box-shadow:0 0 65px #a7f7cb}
-@media(max-height:740px) and (orientation:portrait){#orb{width:28dvh}}
+@media(max-height:740px) and (orientation:portrait){#orb{width:min(calc(66 * var(--vw)),calc(28 * var(--vh)))}}
 header,nav,#openGuide,#orb,#soundPanel{z-index:1}

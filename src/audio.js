@@ -54,6 +54,9 @@ function refreshTrack(){
 function openMusic(){
  if(settings.open)dismiss.click()
  player.show()
+ if(current===0&&loadBundledTrack)loadBundledTrack().catch(()=>{
+  if(current===0)msg.textContent='Could not load the bundled track. Tap play to retry.'
+ })
  refreshVideoLabels()
  syncSheets()
  placeVideo()
@@ -78,10 +81,16 @@ musicSlider.oninput=()=>{
 }
 async function playSong(){
  msg.textContent=''
- try{await localSong.play()}catch(e){if(e.name!=='AbortError')msg.textContent='Could not play this file. Try another audio format.'}
+ try{
+  if(current===0&&loadBundledTrack&&!initialSrc){
+   await loadBundledTrack()
+   if(current!==0)return
+  }
+  await localSong.play()
+ }catch(e){if(e.name!=='AbortError')msg.textContent='Could not play this file. Try another audio format.'}
 }
 transport.onclick=()=>localSong.paused?playSong():localSong.pause()
-let initialSrc
+let initialSrc,loadBundledTrack
 function selectTrack(i,autoplay=true){
  initialSrc??=localSong.src
  localSong.pause()
@@ -112,6 +121,12 @@ function selectTrack(i,autoplay=true){
   youtubeAudio.attach(frame)
   placeVideo()
  }else{
+  if(i===0&&loadBundledTrack&&!initialSrc){
+   localSong.removeAttribute('src')
+   localSong.load()
+   if(autoplay)playSong()
+   return
+  }
   localSong.src=i===0?initialSrc:id
   if(autoplay)playSong()
   else localSong.load()

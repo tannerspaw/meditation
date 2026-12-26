@@ -48,8 +48,10 @@ public final class MainActivity extends Activity {
                 String url = req.getUrl().toString();
                 String prefix = "https://appassets.androidplatform.net/metadata/";
                 if (url.startsWith(prefix)) return videoMetadata(url.substring(prefix.length()));
-                if (!HOME.equals(url)) return null;
+                boolean audio = "https://appassets.androidplatform.net/loop.ogg".equals(url);
+                if (!HOME.equals(url) && !audio) return null;
                 try {
+                    if (audio) return new WebResourceResponse("audio/ogg", null, getAssets().open("loop.ogg"));
                     return new WebResourceResponse("text/html", "UTF-8", getAssets().open("Purrvana.html"));
                 } catch (IOException e) {
                     return new WebResourceResponse("text/plain", "UTF-8", null);

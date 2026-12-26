@@ -11,6 +11,7 @@ el('summary').textContent=i===3&&!inputs.every(n=>n.validity.valid)?'Use whole s
 }
 buttons.forEach((b,i)=>b.onclick=()=>choose(i));inputs.forEach(n=>n.oninput=()=>choose(3));choose(0)
 function view(which){
+dirty=true
 if(which===1)settings.show();else settings.close()
 open.hidden=which!==0;form.hidden=which!==1;session.hidden=which!==2
 open.setAttribute('aria-expanded',which!==0);ui.classList.toggle('active',which===2)
@@ -117,8 +118,35 @@ return tick
 })()
 
 
+// Keep input responsive while pacing the decorative scene independently
+// from the audio clock that drives the breathing cues.
+let nextFrame=0,slowFrames=0,previousPeek=false,settleUntil=0
 function frame(now){
-let dt=Math.min(1,(now-last)/1000);last=now;if(playing)time+=dt
+ requestAnimationFrame(frame)
+ if(document.hidden)return
+ const moving=fingers.size||Math.abs(A-az)+Math.abs(E-el)+Math.abs(D-dist)+Math.abs(H-target)>.001
+ const peeking=now-peekAt<2000
+ const panel=player.open||settings.open
+ const interval=1000/(moving||peeking?60:panel?15:30)
+ if(!dirty&&!moving&&now<nextFrame-1)return
+ nextFrame=(Math.abs(nextFrame-now)<interval*.5?nextFrame:now)+interval
+ if(!playing&&!dirty&&!moving&&!peeking&&!previousPeek&&now>settleUntil)return
+ previousPeek=peeking
+ if(dirty)settleUntil=now+1200
+ const elapsed=Math.max(0,now-last)
+ last=now
+ if(playing&&!panel&&!moving&&shown){
+  slowFrames=elapsed>48?slowFrames+1:Math.max(0,slowFrames-1)
+  if(slowFrames>=15&&renderScale>1){
+   pixelLimit=Math.max(1,pixelLimit-.2)
+   slowFrames=0
+   resize()
+  }
+ }
+ let dt=Math.min(1,elapsed/1000)
+ if(playing)time+=dt
+ drawDisplay()
+ dirty=false
 let t=time*tau/180,b=sin(24*t+.24*sin(t*4)),speed=1-Math.exp(-dt*8)
 b=guide(b,dt);body.scale.y=1+.009*b;head.rotation.x=.038+.018*b;head.rotation.z=.013*sin(9*t)
 let age=(now-peekAt)/1000
@@ -151,5 +179,5 @@ if(!shown&&(tex.image||skyFailed)){
  setTimeout(()=>cover.remove(),reduced?0:900)
  }),reduced?0:Math.max(0,1200-(performance.now()-dawnStart)))
 }
-requestAnimationFrame(frame)}
+}
 requestAnimationFrame(frame)

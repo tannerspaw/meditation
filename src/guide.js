@@ -92,8 +92,10 @@ if(!active)return
 if(!playing){pausedAt=clock();audio?.suspend();el('direction').textContent='Paused'}
 else{if(audio)audio.resume();else epoch+=clock()-pausedAt;previous='';schedule()}
 })
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 function draw(){
-let position=Math.max(0,clock()-epoch)%cycle
+const elapsed=Math.max(0,clock()-epoch)
+let position=elapsed%cycle
 let stage=stages[0]
 for(let s of stages){stage=s;if(position<s.len)break;position-=s.len}
 let {kind,len}=stage,f=position/len
@@ -101,7 +103,9 @@ level=kind===1?1:.5+(kind===0?-.5:.5)*Math.cos(Math.PI*f)
 let label=['Inhale','Hold','Exhale'][kind]
 if(label!==previous){el('direction').textContent=label;previous=label}
 let number=String(Math.ceil(len-position));if(el('seconds').textContent!==number)el('seconds').textContent=number
-flower.setAttribute('transform','rotate('+(level*15)+') scale('+(.61+.41*level)+')')
+// Keep the flower open during a hold. Session time stops when paused.
+const angle=reducedMotion.matches?0:(elapsed*3)%360
+flower.setAttribute('transform','rotate('+angle+') scale('+(.61+.41*level)+')')
 el('progressGuide').setAttribute('stroke-dashoffset',1-f);el('guideDot').setAttribute('transform','rotate('+360*f+')')
 }
 function tick(b,dt){
@@ -163,7 +167,7 @@ g.rotation.x=.01*sin(33*t+.25*i)
 return}
 g.rotation.z=(.026*sin(39*t+i*.34)+.043*sin(17*t)+.019*sin(61*t+i))*(i<17?.25:i<63?1:i===71?.26:.56);g.rotation.x=.019*sin(33*t+i*.3)})
 wag(t)
-petals.forEach(([p,f,z,k],i)=>{let u=(f+t/tau*(7+i%6))%1;p.position.set(-5+10*u+.32*sin(37*t+k),4.6-5.7*u+.64*sin(k)+.19*sin(t*54+k),z+.29*cos(t*27+k));p.rotation.set(t*62+k,k+t*38,t*43);p.scale.set(.017,.005,.033).multiplyScalar(clamp(Math.min(u,1-u)*12,0,1)*clamp((p.position.y-ground(p.position.x,p.position.z))*4,0,1)*clamp((Math.hypot(p.position.x,p.position.z)-.76)*3,0,1))})
+updatePetals(time)
 dust.forEach(([p,v],i)=>{p.position.set(v.x+.31*sin(11*t+i),v.y+.18*sin(22*t+i),v.z);p.scale.setScalar(.018*(1+sin(28*t+i)))})
 az+=(A-az)*speed;el+=(E-el)*speed;dist+=(D-dist)*speed;target+=(H-target)*speed
 let d=dist*Math.max(1,.79/C.aspect)

@@ -429,6 +429,24 @@ let petals=[],dust=[]
 for(let i=0;i<111;i++){
 let p=ball(S,pick(['#ffb0ac','#ffe2d4','#ff97a8']),0,0,0,.017,.005,.033)
 petals.push([p,rand(),rand()*7-4.3,rand()*tau])}
+function updatePetals(seconds){
+ // Bound flutter by the travel rate so neither drift nor descent stalls.
+ for(let i=0;i<petals.length;i++){
+  const [p,start,z,phase]=petals[i]
+  const travel=seconds*(7+i%6)/180
+  const u=(start+travel)%1
+  const wind=travel*tau
+  const x=-5+10*u+.22*sin(5*wind+phase)
+  const y=4.6-5.7*u+.64*sin(phase)+.075*sin(7*wind+phase)
+  const depth=z+.21*cos(4*wind+phase)
+  p.position.set(x,y,depth)
+  p.rotation.set(wind*7+phase,phase+wind*5,wind*6)
+  const fade=clamp(Math.min(u,1-u)*12,0,1)
+  const aboveGround=clamp((y-ground(x,depth))*4,0,1)
+  const clearOfTanner=clamp((Math.hypot(x,depth)-.76)*3,0,1)
+  p.scale.set(.017,.005,.033).multiplyScalar(fade*aboveGround*clearOfTanner)
+ }
+}
 let lights=new T.SpriteMaterial({map:glow,color:0xffe6a2,transparent:true,blending:T.AdditiveBlending,depthWrite:false})
 for(let i=0;i<91;i++){let p=put(S,new T.Sprite(lights),rand()*8-4,rand()*3,rand()*5-3);dust.push([p,p.position.clone()])}
 let az=.08,el=.088,dist=5.88,target=1.39,A=az,E=el,D=dist,H=target,playing=true,time=0,last=performance.now(),nav=document.querySelector('nav'),timer

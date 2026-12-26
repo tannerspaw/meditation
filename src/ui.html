@@ -1,0 +1,30 @@
+<header>Purrvana</header>
+<nav aria-label="Scene controls">
+<button id="home" aria-pressed="true"><i data-icon="home"></i>Home</button>
+<button id="near" aria-pressed="false"><i data-icon="zoom"></i>Close up</button>
+<button id="play"><i data-icon="pause"></i><span>Pause</span></button>
+<button id="sound" aria-controls="playerBox" aria-expanded="false" aria-haspopup="dialog"><i data-icon="music"></i>Music</button>
+</nav>
+<div id="shade" aria-hidden="true"></div>
+<dialog id="playerBox" aria-label="Music">
+<div class="flex"><h2>Music</h2><button class="cross" aria-label="Close music" onclick="playerBox.close()">×</button></div>
+<section id="dock" hidden><div id="embedMusic"></div></section>
+<div class="track"><i data-icon="music"></i><div><strong id="nowTitle"></strong><div id="byline"></div></div></div>
+<input aria-label="Seek" id="seekTrack" type="range" min="0" max="1" step=".1" value="0">
+<div class="flex times"><output id="elapsed">0:00</output><output id="total">0:00</output></div>
+<div class="transport">
+<button id="prevSong" aria-label="Previous track" data-icon="prev"></button>
+<button id="toggleMusic"></button>
+<button id="nextSong" aria-label="Next track" data-icon="next"></button>
+</div>
+<label class="volume">Volume<input id="musicLevel" type="range" min="0" max="100" value="25"><output>25%</output></label>
+<label class="library">Your tracks<select id="trackChoice"></select></label>
+<div class="flex imports">
+<button onclick="files.click()"><i data-icon="add"></i>Audio file</button>
+<input hidden type="file" accept="audio/*" multiple id="files">
+<button onclick="linkForm.hidden=!linkForm.hidden;if(!linkForm.hidden)videoUrl.focus()"><i data-icon="link"></i>YouTube</button>
+</div>
+<form hidden id="linkForm" class="flex"><input id="videoUrl" aria-label="YouTube link" type="url" placeholder="Paste YouTube link" required><button>Add</button></form>
+<div id="audioNotice" role="status"></div>
+</dialog>
+<!-- Breathing bells: Meditation bell melody — Brukowskij -->

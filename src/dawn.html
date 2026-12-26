@@ -1,0 +1,19 @@
+<style>
+#dawn{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;text-align:center;color:#fff4db;background:radial-gradient(ellipse at 50% 56%,#ffdbab,transparent 58%),linear-gradient(#6979aa,#ebb0b5 45%,#ffc594 64%,#98718f);transition:opacity .85s ease;overflow:hidden}
+#dawn svg{position:absolute;inset:0;width:100%;height:100%}
+#dawnSun{position:absolute;left:50%;top:54%;width:min(17vw,17vh);aspect-ratio:1;border-radius:50%;background:#fffadc;box-shadow:0 0 42px 15px #fff3bbad,0 0 110px 50px #ffcf8780;animation:sunrise 4.8s ease-in-out infinite alternate}
+#dawnText{position:absolute;left:0;right:0;top:69%;font:clamp(28px,5vmin,50px) Georgia,serif;letter-spacing:.02em}
+#dawnText small{display:block;font:500 10px system-ui;letter-spacing:.36em;margin-top:16px;animation:bloom 1.65s ease-in-out infinite alternate}
+@keyframes sunrise{from{transform:translate(-50%,-34%)}to{transform:translate(-50%,-94%)}}
+@keyframes bloom{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#dawnSun,#dawnText small{animation:none}#dawnSun{transform:translate(-50%,-72%)}#dawn{transition:none}}
+</style>
+<div id="dawn" role="status">
+<div id="dawnSun"></div>
+<svg viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#655881"/><stop offset="1" stop-color="#282641"/></linearGradient></defs>
+<path fill="#b1839a" opacity=".58" d="M0 274L99 329 171 268 212 315 254 310 370 409 423 391 510 436 561 432 615 450 770 383 804 391 935 256 966 294 995 284 1060 357 1200 253V800H0Z"/>
+<path fill="#896789" opacity=".72" d="M0 356L136 302 233 387 275 377 389 429 533 451 623 471 731 436 818 420 937 344 1010 365 1200 293V800H0Z"/>
+<path fill="url(#ridge)" d="M0 379L98 402 161 399 276 446 321 443 409 476 545 489 663 477 738 489 909 441 966 446 1119 375 1200 372V800H0Z"/>
+</svg><div id="dawnText">Purrvana<small>LOADING</small></div></div>
+<script>const dawnStart=performance.now()</script>

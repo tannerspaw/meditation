@@ -1,0 +1,19 @@
+name: Publish verified Purrvana 1.1.4 APK
+on:
+  push:
+    branches: [publish-purrvana-1.1.4]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and publish the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "0416eeb2d9b1ad6609a311e42d6151636447baa2f2ed40cc60264b495b345029  Purrvana-1.1.4.apk" | sha256sum --check
+          gh release create v1.1.4 Purrvana-1.1.4.apk --target f71035e59721045cab78dd33f39c91e79867df07 --title 'Purrvana v1.1.4' --notes 'Purrvana now uses an adaptive Android icon that keeps Tanner in frame. This update also reduces 3D rendering work, loads bundled audio only when needed, and keeps petals moving smoothly during meditation. The audio remains available offline. Install this signed test APK over v1.1.1 or later without uninstalling to keep your saved library. Requires Android 8.0 or newer.'

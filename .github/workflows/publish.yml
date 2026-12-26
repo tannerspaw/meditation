@@ -1,0 +1,19 @@
+name: Publish verified Purrvana 1.1.1 APK
+on:
+  push:
+    branches: [publish-purrvana-1.1.1]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and publish the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "ef64e0ceaa9e5072dfa229d39c8a8e71637b16eb5f8f5d1e584b164e5a847bc6  Purrvana-1.1.1.apk" | sha256sum --check
+          gh release create v1.1.1 Purrvana-1.1.1.apk --target f7d7d5f5281b3e07096be5705f8a468842c4de04 --title 'Purrvana v1.1.1' --notes 'Adds independent YouTube volume and mute controls, remembers your preferences, and retrieves titles and channel names for new and saved video links. Some devices may require the system volume buttons. This test APK requires Android 8.0 or later and can be installed over v1.1.0.'

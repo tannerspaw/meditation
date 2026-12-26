@@ -1,0 +1,19 @@
+name: Publish verified Purrvana 1.1.0 APK
+on:
+  push:
+    branches: [publish-purrvana-1.1.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "278db0c6c40ea1b3ed101ebaaf19c36f27546a6775f4e965fe206f972641ba9c  Purrvana-1.1.0.apk" | sha256sum --check
+          gh release create v1.1.0 Purrvana-1.1.0.apk --target 1be5f6a4914e89eb96b7ac5624bedee0b98708bf --title 'Purrvana v1.1.0' --notes 'Adds a movable YouTube mini-player and on-device storage for imported audio and video links. This test APK requires Android 8.0 or later and can be installed over v1.0.1.'

@@ -15,7 +15,7 @@ def read(name):
     return Path("src", name).read_text()
 
 html = "<!doctype html><meta charset=utf-8>" + read("ui.html") + read("guide.html")
-html += "<script>const viewHeight=800,viewWidth=390,nav=document.querySelector('nav');"
+html += "<script>let dirty=false;const viewHeight=800,viewWidth=390,nav=document.querySelector('nav');"
 html += "\n;\n".join(read(name + ".js") for name in ["tracks", "audio", "youtube", "library"])
 html += "</script>"
 with sync_playwright() as p:

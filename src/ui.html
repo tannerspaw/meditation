@@ -9,9 +9,12 @@
 <section id="dock" hidden aria-label="YouTube">
   <div class="videoBar">
     <div id="grip" title="Drag to move"><span></span></div>
+    <button id="ytToggle" type="button" aria-label="Play YouTube" disabled data-icon="play"></button>
+    <strong id="videoHeading">YouTube</strong>
     <button id="ytMute" type="button" aria-label="Mute YouTube"></button>
     <input type="range" id="ytVolume" min="0" max="100" value="25" aria-label="YouTube volume">
     <output id="ytPercent" for="ytVolume"></output>
+    <button id="minimizeVideo" type="button" aria-label="Minimize video" data-icon="minimize"></button>
     <button id="expandVideo" aria-label="Open music controls" data-icon="expand"></button>
     <button id="stopVideo" aria-label="Stop and close video">×</button>
   </div>
@@ -20,13 +23,21 @@
 <dialog id="playerBox" aria-label="Music">
 <div class="flex"><h2>Music</h2><button id="collapseMusic" class="cross" aria-label="Close music" onclick="playerBox.close()">×</button></div>
 <div class="track"><i data-icon="music"></i><div><strong id="nowTitle"></strong><div id="byline"></div></div></div>
+<div id="localTimeline">
 <input aria-label="Seek" id="seekTrack" type="range" min="0" max="1" step=".1" value="0">
 <div class="flex times"><output id="elapsed">0:00</output><output id="total">0:00</output></div>
+</div>
+<div id="ytTimeline" hidden>
+  <input id="ytSeek" type="range" aria-label="Seek YouTube video" min="0" max="1" step="0.1" value="0" disabled>
+  <div class="flex times"><span id="ytElapsed">0:00</span><span id="ytDuration">–:––</span></div>
+</div>
 <div class="transport">
 <button id="prevSong" aria-label="Previous track" data-icon="prev"></button>
 <button id="toggleMusic"></button>
+<button id="ytTransport" type="button" aria-label="Play YouTube" hidden disabled data-icon="play"></button>
 <button id="nextSong" aria-label="Next track" data-icon="next"></button>
 </div>
+<label class="volume" id="ytLevelRow" hidden>Volume</label>
 <label class="volume">Volume<input id="musicLevel" type="range" min="0" max="100" value="25"><output>25%</output></label>
 <label class="library">Your tracks<select id="trackChoice"></select></label>
 <div class="flex savedRow" hidden id="savedRow">

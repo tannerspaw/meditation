@@ -13,7 +13,7 @@ A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pau
 
 ## Music and saved tracks
 
-Start a video in Music, then minimize the panel to keep watching during a session. Drag the YouTube bar to reposition the player. The expand button reopens Music and × stops the video. YouTube playback requires connectivity and a video that permits embedding. Imported audio is copied into IndexedDB in the app’s local storage. The speaker and slider control YouTube separately from the meditation bell. The app remembers the level and mute state locally. Some devices may require the system volume controls.
+Leaving Music automatically shrinks the video to 200 × 200 while playback continues. Drag the dotted handle to move it or tap the corners icon to enlarge it. Reopen Music for the full player and volume slider. The × on the video toolbar stops playback. YouTube playback requires connectivity and a video that permits embedding. Imported audio is copied into IndexedDB in the app’s local storage. The speaker and slider control YouTube separately from the meditation bell. The app remembers the level and mute state locally. Some devices may require the system volume controls.
 
 YouTube imports save the video ID and cache the title and channel from YouTube oEmbed or the embedded player. Opening Music requests missing metadata from YouTube. Offline links keep a numbered label until a lookup succeeds. Select an imported track and tap Remove twice to delete the local entry. Removing the app or clearing its storage removes the library. Keep original files as a backup. The HTML version stores its library separately per browser and origin.
 

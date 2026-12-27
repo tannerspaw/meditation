@@ -41,6 +41,8 @@ public final class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        // The Play tap happens in the parent page, outside the YouTube frame.
+        settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new WebViewClient() {

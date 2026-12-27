@@ -16,11 +16,22 @@ with sync_playwright() as p:
         window.YT={Player:class {
           constructor(frame,options){
             this.frame=frame
+            this.state=-1
+            this.duration=0
+            this.time=0
+            this.events=options.events
             this.volume=100
             this.muted=false
             window.testPlayer=this
             setTimeout(()=>options.events.onReady({target:this}),10)
           }
+          getDuration(){return this.duration}
+          getCurrentTime(){return this.time}
+          seekTo(seconds,allowSeekAhead){this.time=seconds;this.allowSeekAhead=allowSeekAhead}
+          getPlayerState(){return this.state}
+          emit(state){this.state=state;this.events.onStateChange({target:this,data:state})}
+          playVideo(){this.emit(1)}
+          pauseVideo(){this.emit(2)}
           mute(){this.muted=true}
           unMute(){this.muted=false}
           isMuted(){return this.muted}
@@ -37,6 +48,11 @@ with sync_playwright() as p:
     page.wait_for_selector("#dawn", state="hidden")
     page.evaluate("R.render=()=>{}")
     page.tap("#sound")
+    def check_music_layout(seek, toggle, volume):
+        controls = ['.track i', seek, toggle, volume, '#trackChoice', '.imports']
+        positions = [page.locator(selector).bounding_box()['y'] for selector in controls]
+        assert positions == sorted(positions), positions
+    check_music_layout('#seekTrack', '#toggleMusic', '#musicLevel')
     page.select_option("#trackChoice","1")
     page.wait_for_selector("#dock iframe")
     page.evaluate("window.firstFrame=dock.querySelector('iframe').contentWindow")
@@ -58,9 +74,58 @@ with sync_playwright() as p:
         assert not conflicts, conflicts
     check()
     page.wait_for_function("window.testPlayer?.volume===25")
+    assert page.evaluate("""() => {
+        const frame = dock.querySelector('iframe')
+        return frame.allow.split(';').includes('autoplay') &&
+            !new URL(frame.src).searchParams.has('autoplay') && testPlayer.state === -1
+    }""")
+    page.evaluate("testPlayer.events.onAutoplayBlocked()")
+    assert 'Tap Play in the video once' in page.inner_text('#ytWarning')
+    assert page.is_visible("#ytLevelRow #ytVolume")
+    assert not page.is_visible("#musicLevel")
+    assert page.locator("#ytVolume").bounding_box()["y"]>page.locator("#ytSeek").bounding_box()["y"]
     page.locator("#ytVolume").fill("42")
+    assert page.inner_text("#ytPercent")=="42%"
     assert page.evaluate("testPlayer.volume===42 && bellLevel.value==='50' && localSong.volume===0.25")
+    assert page.is_disabled("#ytSeek")
+    page.evaluate("testPlayer.duration=738;testPlayer.time=65")
+    page.wait_for_function("ytElapsed.textContent==='1:05' && ytDuration.textContent==='12:18'")
+    check_music_layout('#ytSeek', '#ytTransport', '#ytVolume')
+    page.locator("#ytSeek").fill("120")
+    assert page.evaluate("testPlayer.time===120 && testPlayer.allowSeekAhead && ytElapsed.textContent==='2:00'")
+    page.tap("#ytTransport")
+    page.evaluate("ytSeek.value=245;ytSeek.dispatchEvent(new Event('input'))")
+    page.wait_for_timeout(1000)
+    assert page.evaluate("testPlayer.time===120 && ytElapsed.textContent==='4:05'")
+    page.evaluate("ytSeek.dispatchEvent(new Event('change'))")
+    assert page.evaluate("testPlayer.time===245 && testPlayer.state===1")
+    assert page.evaluate("testPlayer.state===1 && localSong.paused && playing")
+    assert page.get_attribute("#ytTransport","aria-label")=="Pause YouTube"
+    def check_compact():
+        check()
+        assert page.evaluate("""() => {
+          const video=dock.querySelector('iframe').getBoundingClientRect()
+          return !player.open && video.width===200 && video.height===200 &&
+                 dock.offsetWidth===200 && dock.scrollWidth===200 &&
+                 dock.offsetHeight===248 && !ytVolume.offsetWidth
+        }""")
+    page.tap("#minimizeVideo")
+    check_compact()
+    assert page.get_attribute("#ytToggle","aria-label")=="Pause YouTube"
+    page.tap("#ytToggle")
+    assert page.evaluate("testPlayer.state===2 && playing")
+    page.evaluate("testPlayer.emit(1)")
+    assert page.get_attribute("#ytToggle","aria-label")=="Pause YouTube"
+    page.evaluate("testPlayer.emit(0)")
+    assert page.get_attribute("#ytToggle","aria-label")=="Play YouTube"
+    page.tap("#ytToggle")
+    page.tap("#minimizeVideo")
+    assert page.evaluate("dock.offsetWidth===300 && ytVolume.value==='42'")
+    page.tap("#sound")
     page.tap("#playerBox .cross")
+    check_compact()
+    assert page.evaluate("testPlayer.state===1 && testPlayer.time===245")
+    page.tap("#minimizeVideo")
     page.tap("#ytMute")
     assert page.evaluate("testPlayer.muted && ytVolume.value==='0'")
     page.tap("#ytMute")
@@ -70,27 +135,42 @@ with sync_playwright() as p:
     page.locator("#ytVolume").fill("37")
     assert page.evaluate("!testPlayer.muted && testPlayer.volume===37")
     check()
+    page.tap("#minimizeVideo")
+    check_compact()
     old=page.locator("#dock").bounding_box()
     page.mouse.move(old['x']+30,old['y']+20)
     page.mouse.down()
     page.mouse.move(65,220,steps=5)
     page.mouse.up()
     assert page.locator("#dock").bounding_box()['y']>100
+    check_compact()
+    page.tap("#minimizeVideo")
     page.tap("#expandVideo")
     check()
     page.tap("#home")
+    check_compact()
     page.tap("#openGuide")
-    check()
+    check_compact()
     page.tap("#startGuide")
     check()
     for w,h in [(320,568),(360,732),(844,390),(640,320),(412,915)]:
         print(w,h)
         page.set_viewport_size({"width":w,"height":h})
-        check()
+        check_compact()
+        page.tap("#ytToggle")
+        assert page.evaluate("testPlayer.state===2 && playing && !session.hidden")
+        page.tap("#ytToggle")
+        assert page.evaluate("testPlayer.state===1")
+        page.tap("#ytMute")
+        assert page.evaluate("testPlayer.muted")
+        page.tap("#ytMute")
         page.tap("#sound")
         check()
+        assert page.evaluate("ytVolume.offsetWidth>0 && ytVolume.value==='37'")
+        assert page.evaluate("!dock.classList.contains('compact')")
         page.tap("#sound")
-        check()
+        check_compact()
+    page.tap("#minimizeVideo")
     page.evaluate("testPlayer.ignore=true")
     page.locator("#ytVolume").fill("57")
     page.wait_for_selector("#ytWarning",timeout=2500)
@@ -100,6 +180,7 @@ with sync_playwright() as p:
     page.tap("#ytMute")
     page.tap("#stopVideo")
     assert page.locator("#dock iframe").count()==0
+    assert page.is_hidden("#ytTimeline") and page.is_visible("#seekTrack")
     assert page.evaluate("localSong.paused && !session.hidden")
     assert not errors, errors
     page.reload()

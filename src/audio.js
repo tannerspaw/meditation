@@ -1,4 +1,5 @@
 const icons={
+ minimize:'M5 12h14',
  speaker:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12',
  silent:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
  expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
@@ -34,6 +35,8 @@ document.addEventListener('keydown',event=>{
 function syncSheets(){
  sound.setAttribute('aria-expanded',player.open)
  openGuide.inert=session.inert=player.open
+ youtubeAudio.syncPanel()
+ if(!dock.hidden)setCompactVideo(!player.open)
 }
 player.addEventListener('close',syncSheets)
 let current=0,streaming=false,ready=false,blocked=false
@@ -106,14 +109,12 @@ function selectTrack(i,autoplay=true){
  youtubeAudio.detach()
  dock.dataset.track=online?id:''
  dock.hidden=!online
- const collapse=$id("collapseMusic")
- collapse.textContent=online?"⌄":"×"
- collapse.setAttribute("aria-label",online?"Minimize video":"Close music")
- for(const el of [seek,transport,player.querySelector('.times'),player.querySelector('.volume')])el.hidden=online
+ setCompactVideo(online&&!player.open)
+ for(const el of [$id('localTimeline'),transport,musicSlider.closest('.volume')])el.hidden=online
  if(online){
   const frame=document.createElement('iframe')
   frame.title='YouTube player'
-  frame.allow='fullscreen; encrypted-media'
+  frame.allow='autoplay; fullscreen; encrypted-media'
   const params=new URLSearchParams({playsinline:'1',enablejsapi:'1'})
   if(location.origin!=='null')params.set('origin',location.origin)
   frame.src='https://www.youtube.com/embed/'+id+'?'+params
@@ -142,6 +143,20 @@ refreshTrack()
 // would reload the embed and discard the user's playback position.
 const grip=$id('grip'), expandVideo=$id('expandVideo')
 let videoPosition=null, videoDrag=null
+const minimizeVideo=$id('minimizeVideo')
+function setCompactVideo(compact){
+ dirty=true
+ dock.classList.toggle('compact',compact)
+ const label=compact?'Restore video size':'Minimize video'
+ minimizeVideo.setAttribute('aria-label',label)
+ minimizeVideo.title=label
+ minimizeVideo.innerHTML=icon(compact?'expand':'minimize')
+ placeVideo()
+}
+minimizeVideo.onclick=()=>{
+ if(player.open)player.close()
+ else setCompactVideo(!dock.classList.contains('compact'))
+}
 function placeVideo(){
  if(dock.hidden)return
  const sheet=player.open||settings.open
@@ -176,6 +191,7 @@ grip.onpointerdown=e=>{
 }
 grip.onpointermove=e=>{
  if(!videoDrag||!grip.hasPointerCapture(e.pointerId))return
+ dirty=true
  videoPosition={x:e.clientX-videoDrag.x,y:e.clientY-videoDrag.y}
  placeVideo()
 }

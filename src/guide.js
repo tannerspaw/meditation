@@ -1,3 +1,4 @@
+let besideVideo=0
 const guide=(()=>{
 const el=id=>document.getElementById(id),ui=el('breathUI'),open=el('openGuide'),form=el('setup'),session=el('session'),cues=el('cues'),mute=el('muteGuide'),buttons=[...el('patterns').children],inputs=[...el('numbers').querySelectorAll('input')],flower=el('bloom')
 flower.innerHTML=Array.from({length:12},(_,i)=>'<use href="#petal" transform="rotate('+i*30+')"/>').join('')
@@ -113,9 +114,14 @@ if(active&&playing)draw()
 let easing=1-Math.exp(-dt*5)
 mix+=((active?1:0)-mix)*easing
 let mobile=!document.body.classList.contains('landscape')
-let offset=active?(mobile?-.026:.09):.045
+// Frame Tanner in the space beside the default compact player. Return to
+// the normal view when the user takes over placement or zooms in.
+const floating=mobile&&!dock.hidden&&!videoPosition&&D>5
+const beside=active&&floating&&dock.classList.contains('compact')
+besideVideo+=((beside?1:0)-besideVideo)*easing
+let offset=active?(mobile?-.026:.09):floating?-.025:.045
 shift+=(offset-shift)*easing
-C.setViewOffset(viewWidth,viewHeight,active&&!mobile?viewWidth*.18:0,shift*viewHeight,viewWidth,viewHeight)
+C.setViewOffset(viewWidth,viewHeight,active&&!mobile?viewWidth*.18:104*besideVideo,shift*viewHeight,viewWidth,viewHeight)
 return b*(1-mix)+(level*2-1)*1.32*mix
 }
 return tick
@@ -172,6 +178,7 @@ dust.forEach(([p,v],i)=>{p.position.set(v.x+.31*sin(11*t+i),v.y+.18*sin(22*t+i),
 az+=(A-az)*speed;el+=(E-el)*speed;dist+=(D-dist)*speed;target+=(H-target)*speed
 let d=dist*Math.max(1,.79/C.aspect)
 if(breathUI.classList.contains('active'))d*=(viewWidth>viewHeight?1.15:Math.max(1.18,viewWidth/viewHeight*2.5))
+d*=1+besideVideo*Math.max(0,.84*viewWidth/(viewWidth- Math.min(220,viewWidth*.7))-1)
 moveCamera(d,dt);sky.position.copy(C.position)
 R.render(S,C)
 if(!shown&&(tex.image||skyFailed)){

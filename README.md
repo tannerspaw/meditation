@@ -1,6 +1,6 @@
 # Purrvana
 
-A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android app bundles the web app and its local audio.
+A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android and Windows apps bundle the web app and its local audio.
 
 ## Screenshots
 
@@ -20,6 +20,14 @@ YouTube imports save the video ID and cache the title and channel from YouTube o
 ## Web
 
 Run `python3 build.py` to assemble `Purrvana.html` from `src/`. Serve the directory with `python3 -m http.server 9000` and open http://localhost:9000/Purrvana.html in a WebGL-enabled browser.
+
+## Windows
+
+Run `Purrvana.exe` on 64-bit Windows 10 or 11 (x64). The single executable includes .NET, the web app and local audio. It uses the system [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), already installed on most systems. On first launch .NET unpacks native libraries into its temporary cache.
+
+The resizable window starts with a 390 × 844 content area in logical pixels, reduced as needed to fit the desktop. Purrvana keeps imported tracks and settings in its own WebView2 profile under `%LOCALAPPDATA%\Purrvana\WebView2`. The single-file build reuses the profile from the ZIP version.
+
+To build, install Python 3 and the .NET 8 SDK and run `python build.py --windows` from the repository root. The first build downloads dependencies from NuGet. Run `python windows/smoke_test.py` with Playwright and Chromium installed to check `build/Purrvana.exe` and exercise the embedded UI with mouse input.
 
 ## Android
 

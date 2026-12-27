@@ -4,3 +4,7 @@
 *.apk
 *.keystore
 *.jks
+
+/windows/bin/
+/windows/obj/
+/windows/__pycache__/

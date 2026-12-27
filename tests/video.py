@@ -56,6 +56,9 @@ with sync_playwright() as p:
             touch.send("Input.dispatchTouchEvent", {"type":kind, "touchPoints":points})
         send("touchStart")
         send("touchMove",distance)
+        # Hold briefly so Chromium treats this as a drag, not a kinetic fling
+        # that consumes the next tap to stop scrolling.
+        page.wait_for_timeout(120)
         page.wait_for_function("([s,y]) => document.querySelector(s).getBoundingClientRect().top >= y", arg=[sheet, box["y"] + distance - 2], timeout=2500)
         assert page.locator(sheet).bounding_box()['y'] >= box['y'] + distance - 2
         send("touchCancel" if cancel else "touchEnd")

@@ -1,0 +1,17 @@
+name: Publish verified Purrvana 1.1.5 APK
+on:
+  push:
+    branches: [publish-purrvana-1.1.5]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: echo "9fee3c7985c3aa5b3474586066a7cd968cfb98721d982b9ebe5545abfc2e004a  Purrvana-1.1.5.apk" | sha256sum -c -
+      - run: gh release upload v1.1.5 Purrvana-1.1.5.apk
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -20,7 +20,10 @@ nav button[aria-pressed=true] i{background:#ebc9e9;color:#50254c}
 dialog{color:inherit;background:var(--paper);border:0;border-radius:34px 34px 0 0;padding:12px clamp(16px,calc(5.5 * var(--vw)),28px) max(24px,env(safe-area-inset-bottom));width:min(100%,500px);max-width:100%;position:fixed;inset:0 0 var(--base);max-height:calc(100% - var(--base) - 12px - env(safe-area-inset-top));overflow:auto;z-index:3;margin:auto auto 0;overscroll-behavior:contain}
 dialog[open]{animation:rise .25s ease-out}
 @keyframes rise{from{transform:translateY(25%);opacity:.3}}
-dialog:before{content:'';display:block;width:36px;height:4px;background:#bfabbc;border-radius:3px;margin:0 auto 12px}
+.sheetHandle{position:relative;height:48px;margin:-12px 0 -20px;touch-action:none;user-select:none;cursor:grab}
+.sheetHandle:active{cursor:grabbing}
+.sheetHandle:before{content:'';position:absolute;top:12px;left:calc(50% - 18px);width:36px;height:4px;border-radius:3px;background:#7e8f85}
+dialog .cross{position:relative}
 
 .flex,.volume{justify-content:space-between}
 .cross{font:28px system-ui;width:48px;background:#f3e5ef}
@@ -77,7 +80,6 @@ nav{background:#131d19;color:#c3d0c8}
 nav button[aria-pressed=true]{color:var(--plum)}
 nav button[aria-pressed=true] i{background:#325941;color:#b7f8cd}
 #openGuide,#startGuide,:is(#toggleMusic,#ytTransport),#patterns button[aria-pressed=true],#linkForm button,#sessionControls #endGuide,.track i{background:var(--plum);color:var(--on-green)}
-dialog:before{background:#7e8f85}
 #shade{display:none;position:fixed;inset:0 0 var(--base);background:#01090680;z-index:2}
 body:has(dialog[open]) #shade{display:block}
 body nav{z-index:4}

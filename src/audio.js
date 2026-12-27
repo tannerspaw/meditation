@@ -27,6 +27,45 @@ function closeSheet(){
  if(settings.open)dismiss.click()
  if(player.open)player.close()
 }
+// Only the handle captures gestures. The sheet body keeps native scrolling.
+for(const handle of document.querySelectorAll('.sheetHandle')){
+ const sheet=handle.closest('dialog')
+ let drag, motion
+ function reset(){
+  drag=null
+  motion?.cancel()
+  motion=null
+  sheet.style.transform=''
+ }
+ sheet.addEventListener('close',reset)
+ handle.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||motion)return
+  handle.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,y:e.clientY,time:e.timeStamp}
+ }
+ handle.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return
+  sheet.style.transform='translateY('+Math.max(0,e.clientY-drag.y)+'px)'
+ }
+ function release(e){
+  if(drag?.id!==e.pointerId)return
+  const distance=Math.max(0,e.clientY-drag.y)
+  const fling=distance>=32 && distance>(e.timeStamp-drag.time)*0.65
+  const dismiss=e.type==='pointerup' && (fling||distance>=Math.min(96,sheet.offsetHeight*0.25))
+  drag=null
+  const finish=()=>{
+   reset()
+   if(dismiss&&sheet.open)sheet.querySelector('.cross').click()
+  }
+  if(!distance||matchMedia('(prefers-reduced-motion: reduce)').matches)return finish()
+  motion=sheet.animate([
+   {transform:'translateY('+distance+'px)'},
+   {transform:dismiss?'translateY(100%)':'translateY(0)'}
+  ],{duration:165,easing:'ease-out',fill:'forwards'})
+  motion.onfinish=finish
+ }
+ handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=release
+}
 shade.onclick=closeSheet
 for(const button of [home,near])button.addEventListener('click',closeSheet)
 document.addEventListener('keydown',event=>{

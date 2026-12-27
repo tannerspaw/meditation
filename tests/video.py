@@ -47,6 +47,28 @@ with sync_playwright() as p:
     page.goto("http://localhost/Purrvana.html")
     page.wait_for_selector("#dawn", state="hidden")
     page.evaluate("R.render=()=>{}")
+    touch = page.context.new_cdp_session(page)
+    def pull(sheet, distance, cancel=False):
+        box = page.locator(sheet + " .sheetHandle").bounding_box()
+        x, y = box['x'] + box['width']/2, box['y'] + 14
+        def send(kind, dy=0):
+            points = [{"x": x, "y": y+dy}] if kind in ("touchStart","touchMove") else []
+            touch.send("Input.dispatchTouchEvent", {"type":kind, "touchPoints":points})
+        send("touchStart")
+        send("touchMove",distance)
+        page.wait_for_function("([s,y]) => document.querySelector(s).getBoundingClientRect().top >= y", arg=[sheet, box["y"] + distance - 2], timeout=2500)
+        assert page.locator(sheet).bounding_box()['y'] >= box['y'] + distance - 2
+        send("touchCancel" if cancel else "touchEnd")
+        page.wait_for_timeout(250)
+
+    page.emulate_media(reduced_motion="no-preference")
+    page.tap("#openGuide")
+    page.wait_for_timeout(300)
+    pull("#settings",20)
+    pull("#settings",120,cancel=True)
+    pull("#settings",120)
+    assert page.is_hidden("#settings") and page.is_visible("#openGuide")
+    page.emulate_media(reduced_motion="reduce")
     page.tap("#sound")
     def check_music_layout(seek, toggle, volume):
         controls = ['.track i', seek, toggle, volume, '#trackChoice', '.imports']
@@ -122,7 +144,7 @@ with sync_playwright() as p:
     page.tap("#minimizeVideo")
     assert page.evaluate("dock.offsetWidth===300 && ytVolume.value==='42'")
     page.tap("#sound")
-    page.tap("#playerBox .cross")
+    pull("#playerBox",120)
     check_compact()
     assert page.evaluate("testPlayer.state===1 && testPlayer.time===245")
     page.tap("#minimizeVideo")

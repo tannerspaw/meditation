@@ -7,7 +7,8 @@ using Microsoft.Web.WebView2.WinForms;
 
 sealed class Purrvana : Form
 {
-    const string Home = "https://purrvana.example/Purrvana.html";
+    const string Origin = "https://purrvana.example/";
+    const string Home = Origin + "Purrvana.html";
     readonly WebView2 browser = new WebView2 { Dock = DockStyle.Fill };
 
     [STAThread]
@@ -54,15 +55,39 @@ sealed class Purrvana : Form
 
             // Give IndexedDB and embedded video a stable HTTPS origin.
             var web = browser.CoreWebView2;
-            web.AddWebResourceRequestedFilter(Home, CoreWebView2WebResourceContext.Document,
-                CoreWebView2WebResourceRequestSourceKinds.Document);
-            web.WebResourceRequested += (sender, args) =>
+            void Serve(string name, string mime)
             {
-                if (args.Request.Uri != Home) return;
-                var page = typeof(Purrvana).Assembly.GetManifestResourceStream("Purrvana.html");
-                args.Response = web.Environment.CreateWebResourceResponse(page, 200, "OK",
-                    "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store");
-            };
+                string uri = Origin + name;
+                web.AddWebResourceRequestedFilter(uri, CoreWebView2WebResourceContext.All,
+                    CoreWebView2WebResourceRequestSourceKinds.Document);
+                web.WebResourceRequested += (sender, args) =>
+                {
+                    if (args.Request.Uri != uri) return;
+                    var data = typeof(Purrvana).Assembly.GetManifestResourceStream(name);
+                    args.Response = web.Environment.CreateWebResourceResponse(data, 200, "OK",
+                        "Content-Type: " + mime + "\r\nCache-Control: no-store");
+                };
+            }
+            Serve("Purrvana.html", "text/html; charset=utf-8");
+            Serve("sky.png", "image/png");
+            Serve("loop.ogg", "audio/ogg");
+
+            // Keep audio and timer scheduling alive while minimizing graphics work.
+            void UpdateVisibility()
+            {
+                bool minimized = WindowState == FormWindowState.Minimized;
+                if (browser.Visible == !minimized) return;
+                browser.Visible = !minimized;
+                try
+                {
+                    web.MemoryUsageTargetLevel = minimized
+                        ? CoreWebView2MemoryUsageTargetLevel.Low
+                        : CoreWebView2MemoryUsageTargetLevel.Normal;
+                }
+                catch (NotImplementedException) { /* Older WebView2 runtime. */ }
+            }
+            Resize += (_, _) => UpdateVisibility();
+            UpdateVisibility();
             web.NavigationStarting += (sender, args) => args.Cancel = args.Uri != Home;
             web.NewWindowRequested += (sender, args) => args.Handled = true;
             web.Navigate(Home);

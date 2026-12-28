@@ -40,7 +40,7 @@ function readLocalTags(record,row){
  }).catch(()=>{ /* Unreadable tags or a full cache must never block playback. */ })
 }
 function appendRecord(record,state){
- const source=record.video||URL.createObjectURL(record.audio)
+ const source=record.video||'local'
  // Older libraries used the raw video ID as the label.
  if(record.video&&!record.author)record.name='Saved video '+(tracks.length-builtInCount+1)
  const labels=record.video?[record.name,record.author||'YouTube']:localLabels(record)
@@ -50,6 +50,7 @@ function appendRecord(record,state){
  else{
   row[3].filename=record.name
   if(state==='Saved on device')readLocalTags(record,row)
+  else row[3].pendingAudio=record.audio
  }
  addOption(row,tracks.length-1)
  renderMatches()
@@ -63,7 +64,22 @@ const libraryReady=(async()=>{
    request.onsuccess=()=>resolve(request.result)
    request.onerror=()=>reject(request.error)
   })
-  const rows=await transaction('readonly',store=>store.getAll())
+  // Keep only labels for tagged audio. Preserve the v1 database and import order.
+  const rows=[]
+  await new Promise((resolve,reject)=>{
+   const tx=libraryDB.transaction('tracks','readonly')
+   tx.onabort=()=>reject(tx.error)
+   tx.oncomplete=resolve
+   const cursor=tx.objectStore('tracks').openCursor()
+   cursor.onsuccess=()=>{
+    const item=cursor.result
+    if(!item)return
+    const record=item.value
+    if(record.tagsRead)delete record.audio
+    rows.push(record)
+    item.continue()
+   }
+  })
   rows.sort((a,b)=>a.added-b.added).forEach(row=>appendRecord(row,'Saved on device'))
  }catch{
   libraryDB=null
@@ -82,6 +98,7 @@ async function saveRecord(record,row){
  try{
   await transaction('readwrite',store=>store.put(record))
   info.state='Saved on device'
+  delete info.pendingAudio
  }catch{
   info.state='Session only'
   libraryNotice.textContent='Could not save '+record.name+'. Check available storage and import again.'
@@ -143,7 +160,6 @@ removeTrack.onclick=async()=>{
   for(let i=index;i<tracks.length;i++)choice.options[i].value=i
   choice.value=current
   renderMatches()
-  if(row[0].startsWith('blob:'))URL.revokeObjectURL(row[0])
   libraryNotice.textContent=''
  }catch{
   info.deleting=false
@@ -230,7 +246,7 @@ function renderMatches(){
   name.textContent=title
   credit.textContent=artist
   details.append(name,credit)
-  source.textContent=id==='local'||id.startsWith('blob:')?'Audio':'YouTube'
+  source.textContent=id==='local'?'Audio':'YouTube'
   button.append(details,source)
   if(row===tracks[current])button.setAttribute('aria-current','true')
   button.onclick=()=>{

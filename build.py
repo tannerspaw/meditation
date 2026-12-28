@@ -22,11 +22,25 @@ args = parser.parse_args()
 assets = args.android_assets
 loop = read('loop.js')
 Path('Purrvana.html').write_text(assemble(loop), encoding='utf-8')
-if assets:
+if args.windows:
+    desktop = Path('build/windows-assets')
+    desktop.mkdir(parents=True, exist_ok=True)
+if assets or args.windows:
     # Keep the web download self-contained, but give WebView a small entry page.
     encoded = loop.split("atob('", 1)[1].split("')", 1)[0]
-    (assets / 'loop.ogg').write_bytes(base64.b64decode(encoded, validate=True))
-    (assets / 'Purrvana.html').write_text(assemble(read('android-loop.js')), encoding='utf-8')
+    audio = base64.b64decode(encoded, validate=True)
+    page = assemble(read('android-loop.js'))
+    if assets:
+        (assets / 'loop.ogg').write_bytes(audio)
+        (assets / 'Purrvana.html').write_text(page, encoding='utf-8')
+    if args.windows:
+        # Avoid keeping a second copy of the panorama in JavaScript source.
+        prefix = "new T.TextureLoader().load('data:image/png;base64,"
+        image = page.split(prefix, 1)[1].split("'", 1)[0]
+        (desktop / 'sky.png').write_bytes(base64.b64decode(image, validate=True))
+        (desktop / 'loop.ogg').write_bytes(audio)
+        page = page.replace(prefix + image, "new T.TextureLoader().load('sky.png", 1)
+        (desktop / 'Purrvana.html').write_text(page, encoding='utf-8')
 
 if args.windows:
     from windows.build import publish

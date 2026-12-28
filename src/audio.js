@@ -124,28 +124,53 @@ musicSlider.oninput=()=>{
  musicSlider.nextElementSibling.value=musicSlider.value+'%'
  localSong.volume=+musicSlider.value/100
 }
+let initialSrc,loadBundledTrack,releaseBundledTrack,importedURL,loadingAudio
+async function prepareLocal(row){
+ if(localSong.src)return
+ if(row===tracks[0]){
+  if(loadBundledTrack)await loadBundledTrack()
+  else if(initialSrc)localSong.src=initialSrc
+  return
+ }
+ if(loadingAudio)return loadingAudio
+ // Only the selected import owns an object URL. Ignore stale reads after a switch.
+ const info=row[3]
+ const request=(async()=>{
+  const audio=await (info.pendingAudio||transaction('readonly',store=>store.get(info.key)).then(record=>record?.audio))
+  if(loadingAudio!==request||tracks[current]!==row)return
+  if(!audio)throw new Error('Missing audio')
+  importedURL=URL.createObjectURL(audio)
+  localSong.src=importedURL
+ })()
+ loadingAudio=request
+ try{await request}finally{if(loadingAudio===request)loadingAudio=null}
+}
 async function playSong(){
  msg.textContent=''
  try{
-  if(current===0&&loadBundledTrack&&!initialSrc){
-   await loadBundledTrack()
-   if(current!==0)return
-  }
-  await localSong.play()
+  const row=tracks[current]
+  if(!localSong.src)await prepareLocal(row)
+  if(row===tracks[current]&&localSong.src)await localSong.play()
  }catch(e){if(e.name!=='AbortError')msg.textContent='Could not play this file. Try another audio format.'}
 }
 transport.onclick=()=>localSong.paused?playSong():localSong.pause()
-let initialSrc,loadBundledTrack
 function selectTrack(i,autoplay=true){
- initialSrc??=localSong.src
+ if(!loadBundledTrack&&current===0)initialSrc??=localSong.src
+ loadingAudio=null
  localSong.pause()
+ localSong.removeAttribute('src')
+ localSong.load()
+ if(importedURL){URL.revokeObjectURL(importedURL);importedURL=null}
+ if(i!==0)releaseBundledTrack?.()
+ seek.value=0
+ elapsed.textContent=total.textContent='0:00'
  current=i
  updateLibraryControls()
  choice.value=i
  msg.textContent=''
  streaming=false
  refreshTrack()
- const id=tracks[i][0], online=!id.startsWith('blob:')&&id!=='local'
+ const id=tracks[i][0], online=id!=='local'
  if(online)lookupVideo(tracks[i])
  if(online && dock.dataset.track===id)return
  youtubeAudio.detach()
@@ -163,16 +188,9 @@ function selectTrack(i,autoplay=true){
   dock.append(frame)
   youtubeAudio.attach(frame)
   placeVideo()
- }else{
-  if(i===0&&loadBundledTrack&&!initialSrc){
-   localSong.removeAttribute('src')
-   localSong.load()
-   if(autoplay)playSong()
-   return
-  }
-  localSong.src=i===0?initialSrc:id
-  if(autoplay)playSong()
-  else localSong.load()
+ }else if(autoplay)playSong()
+ else if(i!==0||player.open||!loadBundledTrack){
+  prepareLocal(tracks[i]).catch(()=>{if(current===i)msg.textContent='Could not load this track.'})
  }
 }
 

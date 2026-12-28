@@ -21,8 +21,12 @@ def unpack(name):
 for dll in ('Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll',
             'WebView2Loader.dll', 'System.Private.CoreLib.dll'):
     unpack(dll)
-html = Path('Purrvana.html').read_bytes()
-assert html in unpack('Purrvana.dll')
+assets = Path('build/windows-assets')
+assembly = unpack('Purrvana.dll')
+mime = {'Purrvana.html':'text/html; charset=utf-8', 'sky.png':'image/png', 'loop.ogg':'audio/ogg'}
+for name in mime:
+    assert (assets/name).read_bytes() in assembly
+assert (assets/'Purrvana.html').stat().st_size < 3*1024*1024
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=which('chromium'),
@@ -31,11 +35,18 @@ with sync_playwright() as p:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     url = 'https://purrvana.example/Purrvana.html'
-    page.route('**/*', lambda route: route.abort())
-    page.route(url, lambda route: route.fulfill(body=html,
-                                               content_type='text/html; charset=utf-8'))
+    requested = []
+    def serve(route):
+        name = route.request.url.rsplit('/',1)[-1]
+        if name not in mime:
+            return route.abort()
+        requested.append(name)
+        route.fulfill(path=assets/name,content_type=mime[name])
+    page.route('**/*',serve)
     page.goto(url, timeout=90000)
     page.wait_for_selector('#dawn', state='hidden', timeout=90000)
+    assert requested == ['Purrvana.html','sky.png'], requested
+    assert page.evaluate('tex.image.width===2172 && !localSong.src')
     def check_close(selector):
         button = page.locator(selector)
         box = button.bounding_box()
@@ -46,6 +57,13 @@ with sync_playwright() as p:
 
     page.click('#sound')
     check_close('#collapseMusic')
+    page.wait_for_function('localSong.duration>0')
+    page.click('#toggleMusic')
+    page.wait_for_function('streaming')
+    page.evaluate('localSong.currentTime=30')
+    page.wait_for_function('localSong.currentTime>=30')
+    page.click('#toggleMusic')
+    assert requested.count('loop.ogg') == 1
     page.click('#collapseMusic')
     page.click('#openGuide')
     check_close('#dismiss')

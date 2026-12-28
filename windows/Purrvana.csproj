@@ -15,7 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" />
-    <EmbeddedResource Include="../Purrvana.html" LogicalName="Purrvana.html" />
+    <EmbeddedResource Include="../build/windows-assets/*" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
   <!-- The WebView2 package also adds a WPF reference that conflicts with WinForms. -->
   <Target Name="RemoveUnusedWpfReference" BeforeTargets="ResolveAssemblyReferences">

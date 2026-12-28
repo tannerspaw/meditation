@@ -48,6 +48,7 @@ with sync_playwright() as p:
     page.close()
     page = launch()
     assert page.locator("#trackChoice option").count()==7
+    assert page.evaluate("!localSong.src && !tracks[5][3].pendingAudio && !importedURL")
     page.click("#findTrack")
     page.fill("#trackQuery","  mArTeN  999 ")
     assert page.locator("#trackResults button").count()==2
@@ -66,6 +67,15 @@ with sync_playwright() as p:
     page.fill("#trackQuery","dawn")
     assert page.evaluate("streaming && tracks[current][1]==='Silence.wav'")
     page.click("#backToMusic")
+    # Switching away must release the prior blob and invalidate pending reads.
+    page.evaluate("window.oldImport=localSong.src; selectTrack(0,false)")
+    assert page.evaluate("!importedURL && localSong.src!==oldImport")
+    assert page.evaluate("fetch(oldImport).then(()=>false,()=>true)")
+    page.evaluate("selectTrack(5); selectTrack(0,false)")
+    page.evaluate("transaction('readonly',store=>store.count())")
+    assert page.evaluate("!importedURL && localSong.paused")
+    page.evaluate("selectTrack(5)")
+    page.wait_for_function("streaming && localSong.duration===1 && localSong.src!==oldImport")
     page.click("#removeTrack")
     page.click("#removeTrack")
     page.wait_for_function("tracks.length===6")

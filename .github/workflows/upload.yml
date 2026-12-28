@@ -1,0 +1,19 @@
+name: Publish verified Purrvana 1.1.7 builds
+on:
+  push:
+    branches: [publish-purrvana-1.1.7]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          echo "2add966cb1be0d66c077618bd8a4e489bb44ca6f55014e4a1cb7f4bc740dcbf4  Purrvana-1.1.7-Windows-x64.exe" | sha256sum -c -
+          echo "70a72281a53cc1bcc5861d403c81148ee98b25ace2879d6626aa978901f9e968  Purrvana-1.1.7.apk" | sha256sum -c -
+      - run: gh release upload v1.1.7 Purrvana-1.1.7.apk Purrvana-1.1.7-Windows-x64.exe
+        env:
+          GH_TOKEN: ${{ github.token }}

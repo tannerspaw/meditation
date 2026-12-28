@@ -1,0 +1,17 @@
+name: Verify and stage optimized Purrvana Windows v1.1.7
+on:
+  push:
+    branches: [publish-purrvana-1.1.7-memory]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: echo "7ca87db651e91dcbb7fea0460f95d1ec94c448a1d15590716e136e8c3becb108  Purrvana-1.1.7-Windows-x64-optimized.exe" | sha256sum -c -
+      - run: gh release upload v1.1.7 Purrvana-1.1.7-Windows-x64-optimized.exe
+        env:
+          GH_TOKEN: ${{ github.token }}

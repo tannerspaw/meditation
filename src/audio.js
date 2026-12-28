@@ -71,6 +71,14 @@ for(const handle of document.querySelectorAll('.sheetHandle')){
 }
 shade.onclick=closeSheet
 for(const button of [home,near])button.addEventListener('click',closeSheet)
+// WebKit may treat focus moved by dialog.show() as keyboard focus after a tap.
+document.addEventListener('pointerdown',()=>{
+ document.documentElement.classList.add('pointer-focus')
+},true)
+document.addEventListener('keydown',event=>{
+ if(!['Shift','Control','Alt','Meta'].includes(event.key))
+  document.documentElement.classList.remove('pointer-focus')
+},true)
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape')closeSheet()
 })

@@ -13,11 +13,11 @@ sudo apt install libwebkit2gtk-4.1-0 gstreamer1.0-plugins-base gstreamer1.0-plug
 From the directory containing the downloaded AppImage, run
 
 ```sh
-chmod +x Purrvana-1.1.7-x86_64.AppImage
-./Purrvana-1.1.7-x86_64.AppImage
+chmod +x Purrvana-1.1.8-x86_64.AppImage
+./Purrvana-1.1.8-x86_64.AppImage
 ```
 
-If FUSE is unavailable, use `./Purrvana-1.1.7-x86_64.AppImage --appimage-extract-and-run`. Tracks and settings are local to the Linux WebKit profile. YouTube requires internet access and embedding support.
+If FUSE is unavailable, use `./Purrvana-1.1.8-x86_64.AppImage --appimage-extract-and-run`. Tracks and settings are local to the Linux WebKit profile. YouTube requires internet access and embedding support.
 
 ## Build from source
 

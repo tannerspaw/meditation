@@ -13,8 +13,9 @@ el('summary').textContent=i===3&&!inputs.every(n=>n.validity.valid)?'Use whole s
 buttons.forEach((b,i)=>b.onclick=()=>choose(i));inputs.forEach(n=>n.oninput=()=>choose(3));choose(0)
 function view(which){
 dirty=true
+form.hidden=which!==1
 if(which===1)settings.show();else settings.close()
-open.hidden=which!==0;form.hidden=which!==1;session.hidden=which!==2
+open.hidden=which!==0;session.hidden=which!==2
 open.setAttribute('aria-expanded',which!==0);ui.classList.toggle('active',which===2)
 placeVideo()
 }

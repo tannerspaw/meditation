@@ -16,13 +16,14 @@
     <output id="ytPercent" for="ytVolume"></output>
     <button id="minimizeVideo" type="button" aria-label="Minimize video" data-icon="minimize"></button>
     <button id="expandVideo" aria-label="Open music controls" data-icon="expand"></button>
-    <button id="stopVideo" aria-label="Stop and close video">×</button>
+    <button id="stopVideo" aria-label="Stop and close video" data-icon="close"></button>
   </div>
 </section>
 <div hidden id="ytWarning" role="status"></div>
 <dialog id="playerBox" aria-label="Music">
 <div class="sheetHandle" aria-hidden="true"></div>
-<div class="flex"><h2>Music</h2><button id="collapseMusic" class="cross" aria-label="Close music" onclick="playerBox.close()">×</button></div>
+<div class="flex"><h2>Music</h2><button id="collapseMusic" class="cross" aria-label="Close music" onclick="playerBox.close()" data-icon="close"></button></div>
+<div id="musicControls">
 <div class="track"><i data-icon="music"></i><div><strong id="nowTitle"></strong><div id="byline"></div></div></div>
 <div id="localTimeline">
 <input aria-label="Seek" id="seekTrack" type="range" min="0" max="1" step=".1" value="0">
@@ -40,7 +41,9 @@
 </div>
 <label class="volume" id="ytLevelRow" hidden>Volume</label>
 <label class="volume">Volume<input id="musicLevel" type="range" min="0" max="100" value="25"><output>25%</output></label>
-<label class="library">Your tracks<select id="trackChoice"></select></label>
+<div class="library"><label for="trackChoice">Your tracks</label>
+<div class="flex"><select id="trackChoice"></select>
+<button id="findTrack" aria-label="Search library" aria-controls="librarySearch" aria-expanded="false" data-icon="search"></button></div></div>
 <div class="flex savedRow" hidden id="savedRow">
  <span id="saveState"></span><button id="removeTrack">Remove</button>
 </div>
@@ -52,5 +55,14 @@
 </div>
 <form hidden id="linkForm" class="flex"><input id="videoUrl" aria-label="YouTube link" type="url" placeholder="Paste YouTube link" required><button>Add</button></form>
 <div id="audioNotice" role="status"></div>
+</div>
+<section id="librarySearch" aria-label="Search library" hidden>
+ <div class="flex searchBar">
+  <button id="backToMusic" aria-label="Back to player" data-icon="back"></button>
+  <input id="trackQuery" type="search" aria-label="Search library" placeholder="Title, artist or filename" autocomplete="off" enterkeyhint="search">
+ </div>
+ <div id="resultCount" role="status"></div>
+ <div id="trackResults"></div>
+</section>
 </dialog>
 <!-- Breathing bells: Meditation bell melody — Brukowskij -->

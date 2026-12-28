@@ -16,7 +16,7 @@ def read(name):
 
 html = "<!doctype html><meta charset=utf-8>" + read("ui.html") + read("guide.html")
 html += "<script>let dirty=false;const viewHeight=800,viewWidth=390,nav=document.querySelector('nav');"
-html += "\n;\n".join(read(name + ".js") for name in ["tracks", "audio", "youtube", "library"])
+html += "\n;\n".join(read(name + ".js") for name in ["tracks", "audio", "youtube", "audioTags", "library"])
 html += "</script>"
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=which("chromium"))
@@ -48,8 +48,24 @@ with sync_playwright() as p:
     page.close()
     page = launch()
     assert page.locator("#trackChoice option").count()==7
-    page.select_option("#trackChoice",label="Silence.wav · On device")
+    page.click("#findTrack")
+    page.fill("#trackQuery","  mArTeN  999 ")
+    assert page.locator("#trackResults button").count()==2
+    page.fill("#trackQuery","dawn EXAMPLE")
+    assert page.locator("#trackResults button").count()==1
+    assert "Dawn & Mist" in page.inner_text("#trackResults")
+    page.fill("#trackQuery","unknown-title")
+    assert page.inner_text("#resultCount")=="No matching tracks"
+    page.keyboard.press("Escape")
+    assert page.is_visible("#trackChoice")
+    page.click("#findTrack")
+    page.fill("#trackQuery","SILENCE")
+    page.keyboard.press("Enter")
     page.wait_for_function("streaming && localSong.duration===1")
+    page.click("#findTrack")
+    page.fill("#trackQuery","dawn")
+    assert page.evaluate("streaming && tracks[current][1]==='Silence.wav'")
+    page.click("#backToMusic")
     page.click("#removeTrack")
     page.click("#removeTrack")
     page.wait_for_function("tracks.length===6")
@@ -75,6 +91,33 @@ with sync_playwright() as p:
         json={"title":"Restored title","author_name":"Restored channel"}))
     page.click('#sound')
     page.wait_for_function("tracks[5][1]==='Restored title' && tracks[5][2]==='Restored channel'")
+    # Add RIFF INFO tags to the silent WAV without external fixtures.
+    def chunk(key, data):
+        return key + len(data).to_bytes(4, 'little') + data + bytes(len(data)%2)
+    tags = chunk(b'LIST', b'INFO'+chunk(b'INAM',b'Morning Light\0')+chunk(b'IART',b'Mira Vale\0'))
+    tagged = chunk(b'RIFF', buf.getvalue()[8:]+tags)
+    page.set_input_files('#files',dict(fixture,name='track01.wav',buffer=tagged))
+    page.wait_for_function("byline.textContent==='Mira Vale'")
+    assert page.inner_text('#nowTitle')=='Morning Light'
+    assert page.inner_text('#trackChoice option:checked')=='Morning Light · Mira Vale'
+    page.click('#findTrack')
+    page.fill('#trackQuery','mira track01')
+    assert 'Mira Vale' in page.inner_text('#trackResults')
+    page.click('#backToMusic')
+    page.evaluate("tagQueue")
+    # Simulate a file saved by a version without tag support.
+    page.evaluate("""transaction('readwrite',store=>store.getAll()).then(rows=>{
+        const file=rows.find(r=>r.audio)
+        delete file.artist
+        delete file.title
+        delete file.tagsRead
+        return transaction('readwrite',store=>store.put(file))
+    })""")
+    page.close()
+    page=launch()
+    page.evaluate("tagQueue")
+    assert page.inner_text('#trackChoice option:last-child')=='Morning Light · Mira Vale'
+    assert page.evaluate("localLabels({name:'Kara - Stars.mp3'})")==['Stars','Kara']
     page.evaluate("libraryDB.close()")
     page.set_input_files("#files",fixture)
     page.wait_for_function("saveState.textContent==='Session only'")

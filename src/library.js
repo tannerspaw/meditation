@@ -11,15 +11,48 @@ function transaction(mode,operation){
   tx.onabort=()=>reject(tx.error)
  })
 }
+// Read one file at a time. Keep the original filename and storage key intact.
+let tagQueue=Promise.resolve()
+function localLabels(record){
+ const parts=record.name.replace(/\.[^.]+$/,'').match(/^(.+?)\s+[-–—]\s+(.+)$/)
+ return [record.title||parts?.[2]||record.name,record.artist||parts?.[1]||'Unknown artist']
+}
+function readLocalTags(record,row){
+ if(record.tagsRead)return
+ tagQueue=tagQueue.then(async()=>{
+  if(!tracks.includes(row)||row[3].deleting)return
+  const {common}=await audioTags.parseBlob(record.audio,{skipCovers:true,duration:false})
+  const index=tracks.indexOf(row)
+  if(index<0||row[3].deleting)return
+  record.title=common.title?.trim()
+  record.artist=common.artists?.map(a=>a.trim()).filter(Boolean).join(', ')||
+   common.artist?.trim()||common.albumartist?.trim()
+  record.tagsRead=true
+  const [title,artist]=localLabels(record)
+  row[1]=title
+  row[2]=artist
+  choice.options[index].textContent=title+' · '+artist
+  if(row===tracks[current])refreshTrack()
+  renderMatches()
+  if(libraryDB&&row[3].state==='Saved on device'){
+   await transaction('readwrite',store=>store.put(record))
+  }
+ }).catch(()=>{ /* Unreadable tags or a full cache must never block playback. */ })
+}
 function appendRecord(record,state){
  const source=record.video||URL.createObjectURL(record.audio)
- const artist=record.video?(record.author||'YouTube'):'On device'
  // Older libraries used the raw video ID as the label.
  if(record.video&&!record.author)record.name='Saved video '+(tracks.length-builtInCount+1)
- const row=[source,record.name,artist,{key:record.key,state}]
+ const labels=record.video?[record.name,record.author||'YouTube']:localLabels(record)
+ const row=[source,...labels,{key:record.key,state}]
  tracks.push(row)
  if(record.video)row[3].videoRecord=record
+ else{
+  row[3].filename=record.name
+  if(state==='Saved on device')readLocalTags(record,row)
+ }
  addOption(row,tracks.length-1)
+ renderMatches()
  return row
 }
 const libraryReady=(async()=>{
@@ -53,6 +86,7 @@ async function saveRecord(record,row){
   info.state='Session only'
   libraryNotice.textContent='Could not save '+record.name+'. Check available storage and import again.'
  }
+ if(record.audio)readLocalTags(record,row)
  if(tracks[current]===row)updateLibraryControls()
 }
 function importRecord(record){
@@ -108,6 +142,7 @@ removeTrack.onclick=async()=>{
   choice.remove(index)
   for(let i=index;i<tracks.length;i++)choice.options[i].value=i
   choice.value=current
+  renderMatches()
   if(row[0].startsWith('blob:'))URL.revokeObjectURL(row[0])
   libraryNotice.textContent=''
  }catch{
@@ -128,6 +163,7 @@ function labelVideo(row,title,author){
  row[2]=record.author=author.trim()
  choice.options[index].textContent=row[1]+' · '+row[2]
  if(row===tracks[current])refreshTrack()
+ renderMatches()
  if(libraryDB&&info.state!=='Session only'){
   transaction('readwrite',store=>store.put(record)).catch(()=>{
    libraryNotice.textContent='The video name could not be saved. Your link is still available.'
@@ -164,3 +200,63 @@ async function refreshVideoLabels(){
   await lookupVideo(row)
  }
 }
+
+// Keep the full playlist intact so filtering cannot affect playback or track indices.
+const searchPanel=$id('librarySearch'),queryBox=$id('trackQuery'),results=$id('trackResults')
+const searchButton=$id('findTrack')
+function setSearch(open){
+ searchPanel.hidden=!open
+ $id('musicControls').hidden=open
+ searchButton.setAttribute('aria-expanded',open)
+ queryBox.value=''
+ if(open)renderMatches()
+ if(player.open)(open?queryBox:searchButton).focus()
+ player.scrollTop=0
+}
+function searchText(value){
+ return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+}
+function renderMatches(){
+ if(searchPanel.hidden)return
+ const terms=searchText(queryBox.value).trim().split(/\s+/)
+ const list=document.createDocumentFragment()
+ for(const row of tracks){
+  const [id,title,artist]=row
+  const text=searchText([title,artist,row[3]?.filename].join(' '))
+  if(!terms.every(term=>text.includes(term)))continue
+  const button=document.createElement('button')
+  const details=document.createElement('span'),name=document.createElement('strong')
+  const credit=document.createElement('small'),source=document.createElement('small')
+  name.textContent=title
+  credit.textContent=artist
+  details.append(name,credit)
+  source.textContent=id==='local'||id.startsWith('blob:')?'Audio':'YouTube'
+  button.append(details,source)
+  if(row===tracks[current])button.setAttribute('aria-current','true')
+  button.onclick=()=>{
+   const index=tracks.indexOf(row)
+   if(index>=0&&index!==current)selectTrack(index)
+   setSearch(false)
+  }
+  list.append(button)
+ }
+ const count=list.childElementCount
+ $id('resultCount').textContent=count?count+(count===1?' track':' tracks'):'No matching tracks'
+ results.replaceChildren(list)
+ results.scrollTop=0
+}
+searchButton.onclick=()=>setSearch(true)
+$id('backToMusic').onclick=()=>setSearch(false)
+queryBox.oninput=renderMatches
+queryBox.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.isComposing){e.preventDefault();results.firstElementChild?.click()}
+ if(e.key==='ArrowDown')results.firstElementChild?.focus()
+}
+player.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!searchPanel.hidden){
+  e.preventDefault()
+  e.stopPropagation()
+  setSearch(false)
+ }
+})
+player.addEventListener('close',()=>{if(!searchPanel.hidden)setSearch(false)})

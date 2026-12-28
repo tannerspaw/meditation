@@ -6,7 +6,7 @@ def read(name):
     return Path('src', name).read_text(encoding='utf-8')
 
 def assemble(loop):
-    scripts = [read(f'{name}.js') for name in ('three', 'scene', 'tracks', 'audio', 'youtube', 'library')]
+    scripts = [read(f'{name}.js') for name in ('three', 'scene', 'tracks', 'audio', 'youtube', 'audioTags', 'library')]
     scripts.extend([loop, read('guide.js')])
     return ('''<!doctype html><meta charset=utf-8>
 <meta name="referrer" content="strict-origin-when-cross-origin">

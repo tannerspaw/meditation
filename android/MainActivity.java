@@ -122,7 +122,9 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        web.evaluateJavascript("(function(){if(document.querySelector('dialog[open]')){closeSheet();return true;}"
+        web.evaluateJavascript("(function(){"
+                + "if(document.querySelector('#playerBox[open] #librarySearch:not([hidden])')){setSearch(false);return true;}"
+                + "if(document.querySelector('dialog[open]')){closeSheet();return true;}"
                 + "if(document.querySelector('#breathUI.active')){endGuide.click();return true;}return false;})()",
                 handled -> { if (!"true".equals(handled)) finish(); });
     }

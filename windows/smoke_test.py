@@ -36,12 +36,29 @@ with sync_playwright() as p:
                                                content_type='text/html; charset=utf-8'))
     page.goto(url, timeout=90000)
     page.wait_for_selector('#dawn', state='hidden', timeout=90000)
+    def check_close(selector):
+        button = page.locator(selector)
+        box = button.bounding_box()
+        mark = button.locator('svg path').bounding_box()
+        for pos, size in [('x', 'width'), ('y', 'height')]:
+            assert box[size] == 48
+            assert abs(box[pos]+box[size]/2 - mark[pos]-mark[size]/2) < 0.1
+
+    page.click('#sound')
+    check_close('#collapseMusic')
+    page.click('#collapseMusic')
     page.click('#openGuide')
+    check_close('#dismiss')
     page.click('#startGuide')
     page.wait_for_selector('#orb')
     page.set_viewport_size({'width': 390, 'height': 640})
     page.click('#sound')
     page.wait_for_selector('#playerBox')
+    page.click('#findTrack')
+    page.keyboard.type('marten')
+    assert page.locator('#trackResults button').count() == 2
+    page.keyboard.press('Escape')
+    assert page.is_visible('#trackChoice')
     page.keyboard.press('Escape')
     page.wait_for_selector('#playerBox', state='hidden')
     page.click('#endGuide')

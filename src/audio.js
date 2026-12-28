@@ -1,4 +1,7 @@
 const icons={
+ close:"M6 6l12 12M18 6L6 18",
+ search:'M17 17l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
+ back:'M20 12H4m7-7-7 7 7 7',
  minimize:'M5 12h14',
  speaker:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12',
  silent:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',

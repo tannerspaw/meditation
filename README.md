@@ -13,6 +13,10 @@ A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pau
 
 ## Music and saved tracks
 
+Select the magnifying glass beside **Your tracks** to search the library by title, filename, artist or channel. Results show whether a track is audio or YouTube. Type to filter without interrupting playback, then choose a result or press Enter for the first match. Use the back arrow or Escape to return to the player.
+
+Local audio tags are read on device with [music-metadata](https://github.com/Borewit/music-metadata). The player, track picker and search results use the same title and artist. Missing tags fall back to an `Artist - Title` filename when available. You can still search by the original filename.
+
 Leaving Music automatically shrinks the video to 200 × 200 while playback continues. Drag the dotted handle to move it or tap the corners icon to enlarge it. Reopen Music for the full player and volume slider. The × on the video toolbar stops playback. YouTube playback requires connectivity and a video that permits embedding. Imported audio is copied into IndexedDB in the app’s local storage. The speaker and slider control YouTube separately from the meditation bell. The app remembers the level and mute state locally. Some devices may require the system volume controls.
 
 YouTube imports save the video ID and cache the title and channel from YouTube oEmbed or the embedded player. Opening Music requests missing metadata from YouTube. Offline links keep a numbered label until a lookup succeeds. Select an imported track and tap Remove twice to delete the local entry. Removing the app or clearing its storage removes the library. Keep original files as a backup. The HTML version stores its library separately per browser and origin.

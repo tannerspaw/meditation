@@ -1,6 +1,6 @@
 # Purrvana
 
-A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android and Windows apps bundle the web app and its local audio.
+A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android, Windows and Linux apps bundle the web app and its local audio.
 
 ## Screenshots
 
@@ -24,6 +24,10 @@ YouTube imports save the video ID and cache the title and channel from YouTube o
 ## Web
 
 Run `python3 build.py` to assemble `Purrvana.html` from `src/`. Serve the directory with `python3 -m http.server 9000` and open http://localhost:9000/Purrvana.html in a WebGL-enabled browser.
+
+## Linux
+
+The x86-64 AppImage opens in a resizable 390 × 844 window. It uses the system WebKitGTK 4.1 runtime and GStreamer. See the [Linux guide](linux/README.md) for installation and build instructions.
 
 ## Windows
 

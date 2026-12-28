@@ -25,6 +25,9 @@
 <div class="flex"><h2>Music</h2><button id="collapseMusic" class="cross" aria-label="Close music" onclick="playerBox.close()" data-icon="close"></button></div>
 <div id="musicControls">
 <div class="track"><i data-icon="music"></i><div><strong id="nowTitle"></strong><div id="byline"></div></div></div>
+<div id="videoIssue" class="flex" hidden>
+ <span id="videoReason" role="status"></span><button type="button" id="retryVideo">Retry</button>
+</div>
 <div id="localTimeline">
 <input aria-label="Seek" id="seekTrack" type="range" min="0" max="1" step=".1" value="0">
 <div class="flex times"><output id="elapsed">0:00</output><output id="total">0:00</output></div>

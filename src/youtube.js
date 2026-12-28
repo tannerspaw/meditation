@@ -89,9 +89,32 @@ const youtubeAudio=(()=>{
   }catch{playbackHint()}
  }
  for(const button of controls)button.onclick=togglePlayback
+ const issue=$id('videoIssue'),reason=$id('videoReason')
+ function loadIssue(message){
+  if(!frame)return
+  clearTimeout(loadTimer)
+  clearTimeout(verifyTimer)
+  loadTimer=null
+  warning.hidden=true
+  reason.textContent=message
+  issue.hidden=false
+  if(!player.open)playbackHint(message+' Open Music to retry.')
+ }
+ window.addEventListener('youtube-http-error',({detail})=>{
+  if(frame&&detail.video===dock.dataset.track){
+   loadIssue(detail.status===503?'YouTube is temporarily unavailable (HTTP 503). Try again later.':
+    'Could not load YouTube (HTTP '+detail.status+').')
+  }
+ })
+ $id('retryVideo').onclick=()=>{
+  if(!frame)return
+  if(!window.YT?.Player){script?.remove();script=null}
+  dock.dataset.track=''
+  selectTrack(current,false)
+ }
  function fallback(){
   if(!frame)return
-  warning.textContent='YouTube didn’t confirm the change. Try your phone’s media volume buttons.'
+  warning.textContent='YouTube didn’t confirm the change. Try your device’s volume buttons.'
   warning.hidden=false
   clearTimeout(noticeTimer)
   noticeTimer=setTimeout(()=>warning.hidden=true,4500)
@@ -117,7 +140,7 @@ const youtubeAudio=(()=>{
   render()
   try{localStorage.setItem(key,JSON.stringify({level,muted}))}catch{}
   if(ready)apply()
-  else if(!loadTimer)fallback()
+
  }
  slider.oninput=()=>{
   muted=+slider.value===0
@@ -136,6 +159,7 @@ const youtubeAudio=(()=>{
    controller=new YT.Player(target,{events:{
     onReady:e=>{
      if(target!==frame)return
+     if(loadTimer===null)issue.hidden=true
      controller=e.target
      ready=true
      syncPlayback(controller.getPlayerState?.())
@@ -146,13 +170,24 @@ const youtubeAudio=(()=>{
     onStateChange:e=>{
      if(target!==frame)return
      syncPlayback(e.data)
-     if(e.data===1){apply();readLabel()}
+     if(e.data===1){issue.hidden=true;apply();readLabel()}
+    },
+    onError:e=>{
+     if(target!==frame)return
+     const messages={
+      100:'This video is unavailable.',
+      101:'The owner does not allow embedded playback.',
+      150:'The owner does not allow embedded playback.',
+      153:'YouTube could not verify the player’s origin (error 153).'
+     }
+     loadIssue(messages[e.data]||'YouTube player error '+e.data+'.')
+
     },
     onAutoplayBlocked:()=>{
      if(target===frame)playbackHint('Tap Play in the video once. Then you can use Purrvana’s controls.')
     }
    }})
-  }catch{fallback()}
+  }catch{loadIssue("YouTube controls could not start.")}
  }
  function attach(target){
   frame=target
@@ -160,22 +195,22 @@ const youtubeAudio=(()=>{
   syncPanel()
   controls[1].hidden=false
   syncPlayback(-1)
-  loadTimer=setTimeout(()=>{loadTimer=null;fallback()},10000)
+  loadTimer=setTimeout(()=>loadIssue('YouTube is taking longer than expected.'),15000)
   if(window.YT?.Player)return connect()
   if(script)return
   window.onYouTubeIframeAPIReady=connect
   script=document.createElement('script')
   script.src='https://www.youtube.com/iframe_api'
-  script.onerror=()=>{
+  script.onerror=event=>{
+   if(event.target!==script)return
    script.remove()
    script=null
-   clearTimeout(loadTimer)
-   loadTimer=null
-   fallback()
+   if(issue.hidden)loadIssue('Could not load YouTube controls. Check your connection.')
   }
   document.head.append(script)
  }
  function detach(){
+  issue.hidden=true
   clearInterval(progressTimer)
   scrubbing=false
   seekUntil=0

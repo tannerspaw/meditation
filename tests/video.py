@@ -147,6 +147,7 @@ with sync_playwright() as p:
     page.tap("#minimizeVideo")
     assert page.evaluate("dock.offsetWidth===300 && ytVolume.value==='42'")
     page.tap("#sound")
+    page.wait_for_timeout(300)  # Let the dock resize before dispatching a touch drag.
     pull("#playerBox",120)
     check_compact()
     assert page.evaluate("testPlayer.state===1 && testPlayer.time===245")
@@ -217,4 +218,15 @@ with sync_playwright() as p:
     page.tap("#ytMute")
     assert page.evaluate("testPlayer.volume===57 && !testPlayer.muted")
     assert not errors,errors
+    page.evaluate("""window.previousPlayer=testPlayer;
+        window.dispatchEvent(new CustomEvent('youtube-http-error',
+          {detail:{video:dock.dataset.track,status:503}}))""")
+    assert "HTTP 503" in page.inner_text("#videoReason")
+    page.tap("#retryVideo")
+    page.wait_for_function("testPlayer!==previousPlayer && testPlayer.volume===57")
+    assert page.is_hidden("#videoIssue") and page.locator("#dock iframe").count()==1
+    page.evaluate("testPlayer.events.onError({data:153})")
+    assert "error 153" in page.inner_text("#videoReason")
+    page.tap("#stopVideo")
+    assert page.is_hidden("#videoIssue")
     print("Video checks passed")

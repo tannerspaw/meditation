@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Purrvana
+Comment=Guided breathing and music with Tanner
+Type=Application
+Exec=purrvana
+Icon=purrvana
+Terminal=false
+Categories=Utility;AudioVideo;
+StartupWMClass=purrvana

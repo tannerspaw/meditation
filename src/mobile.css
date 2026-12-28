@@ -185,3 +185,6 @@ body:not(.landscape,.compactSheet):has(#dock:not([hidden])) #trackResults{height
 #trackResults span small{margin-top:3px}
 .searchBar:focus-within{box-shadow:inset 0 0 0 2px var(--plum)}
 #trackQuery:focus{outline:none}
+
+#videoIssue{margin-top:10px;padding:6px 8px 6px 14px;border-radius:20px;background:#26342e;font-size:14px}
+#retryVideo{color:var(--on-green);background:var(--plum);flex:none}

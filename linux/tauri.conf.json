@@ -1,0 +1,17 @@
+{
+  "productName": "Purrvana",
+  "identifier": "com.tannerspaw.purrvana",
+  "build": { "frontendDist": "../build/linux-assets" },
+  "app": {
+    "windows": [{
+      "create": false, "title": "Purrvana", "width": 390, "height": 844,
+      "minWidth": 320, "minHeight": 440, "center": true,
+      "preventOverflow": true, "resizable": true, "backgroundColor": "#131d19"
+    }]
+  },
+  "bundle": {
+    "targets": ["appimage"],
+    "icon": ["../build/linux-icon.png"],
+    "category": "HealthcareAndFitness"
+  }
+}

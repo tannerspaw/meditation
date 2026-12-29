@@ -93,11 +93,26 @@ let current=0,streaming=false,ready=false,blocked=false
 const localSong=new Audio()
 localSong.loop=true
 localSong.volume=.25
+// The scene animates even when idle. Only an active guide or music needs the display.
+let screenPort,videoPlaying=false
+function syncScreen(){
+ if(!screenPort)return
+ const breathing=playing&&$id('breathUI').classList.contains('active')
+ screenPort.postMessage(breathing||streaming||videoPlaying?'active':'idle')
+}
+if(location.origin==='https://appassets.androidplatform.net'){
+ window.addEventListener('message',event=>{
+  if(event.data!=='purrvana-screen'||(event.source&&event.source!==window)||!event.ports.length)return
+  screenPort=event.ports[0]
+  syncScreen()
+ })
+}
 function addOption([id,title,artist],i){
  choice.add(new Option(title+' · '+artist,i))
 }
 tracks.forEach(addOption)
 function refreshTrack(){
+ syncScreen()
  const [,title,artist]=tracks[current]
  nowTitle.textContent=title
  byline.textContent=artist
@@ -126,7 +141,8 @@ function progress(){
  total.textContent=timerLabel(localSong.duration)
 }
 localSong.ontimeupdate=localSong.onloadedmetadata=progress
-localSong.onplaying=localSong.onpause=()=>{streaming=!localSong.paused;refreshTrack()}
+localSong.onplaying=()=>{streaming=!localSong.paused;refreshTrack()}
+localSong.onpause=localSong.onended=localSong.onerror=localSong.onemptied=()=>{streaming=false;refreshTrack()}
 seek.oninput=()=>{if(Number.isFinite(localSong.duration))localSong.currentTime=+seek.value}
 musicSlider.oninput=()=>{
  musicSlider.nextElementSibling.value=musicSlider.value+'%'

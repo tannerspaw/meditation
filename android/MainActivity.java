@@ -18,6 +18,19 @@ public final class MainActivity extends Activity {
     private static final int PICK_AUDIO = 1;
     private WebView web;
     private ValueCallback<Uri[]> pending;
+    private WebMessagePort screenPort;
+    private boolean resumed, sessionActive;
+
+    private void updateScreen() {
+        getWindow().getDecorView().setKeepScreenOn(resumed && sessionActive);
+    }
+
+    private void disconnectScreenPort() {
+        if (screenPort != null) screenPort.close();
+        screenPort = null;
+        sessionActive = false;
+        updateScreen();
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -46,6 +59,26 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                disconnectScreenPort();
+            }
+
+            @Override public void onPageFinished(WebView view, String url) {
+                if (!HOME.equals(url) || screenPort != null) return;
+                // Give only the bundled top-level page a channel, never embedded players.
+                WebMessagePort[] pair = view.createWebMessageChannel();
+                screenPort = pair[0];
+                screenPort.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
+                    @Override public void onMessage(WebMessagePort port, WebMessage message) {
+                        if (pair[0] != screenPort) return;
+                        sessionActive = "active".equals(message.getData());
+                        updateScreen();
+                    }
+                });
+                view.postWebMessage(new WebMessage("purrvana-screen", new WebMessagePort[]{pair[1]}),
+                        Uri.parse("https://appassets.androidplatform.net"));
+            }
+
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 String url = req.getUrl().toString();
                 String prefix = "https://appassets.androidplatform.net/metadata/";
@@ -130,6 +163,8 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        resumed = false;
+        updateScreen();
         web.evaluateJavascript("if(typeof localSong!=='undefined')localSong.pause();"
                 + "if(document.querySelector('#breathUI.active')&&playing)play.click();", null);
         web.onPause();
@@ -138,9 +173,12 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         web.onResume();
+        resumed = true;
+        updateScreen();
     }
     @Override protected void onDestroy() {
         if (pending != null) pending.onReceiveValue(null);
+        disconnectScreenPort();
         web.destroy();
         super.onDestroy();
     }

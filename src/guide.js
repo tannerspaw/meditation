@@ -17,6 +17,7 @@ form.hidden=which!==1
 if(which===1)settings.show();else settings.close()
 open.hidden=which!==0;session.hidden=which!==2
 open.setAttribute('aria-expanded',which!==0);ui.classList.toggle('active',which===2)
+syncScreen()
 placeVideo()
 }
 open.onclick=()=>view(1);el('dismiss').onclick=()=>view(0)
@@ -91,6 +92,7 @@ settings.oncancel=()=>view(0)
 orb.onclick=()=>play.click()
 play.addEventListener('click',()=>{
 if(!active)return
+syncScreen()
 if(!playing){pausedAt=clock();audio?.suspend();el('direction').textContent='Paused'}
 else{if(audio)audio.resume();else epoch+=clock()-pausedAt;previous='';schedule()}
 })

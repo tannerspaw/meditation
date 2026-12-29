@@ -66,6 +66,8 @@ const youtubeAudio=(()=>{
  }
  function syncPlayback(state){
   syncTime()
+  videoPlaying=state===1
+  syncScreen()
   const active=state===1||state===3 // Playing or buffering
   for(const button of controls){
    button.disabled=!ready
@@ -92,6 +94,8 @@ const youtubeAudio=(()=>{
  const issue=$id('videoIssue'),reason=$id('videoReason')
  function loadIssue(message){
   if(!frame)return
+  videoPlaying=false
+  syncScreen()
   clearTimeout(loadTimer)
   clearTimeout(verifyTimer)
   loadTimer=null

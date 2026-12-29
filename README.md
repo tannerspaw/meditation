@@ -5,10 +5,14 @@ A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pau
 ## Screenshots
 
 <p align="center">
-  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="200" alt="Tanner meditating at sunset on the Purrvana home screen"></a>
-  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="200" alt="Breathing patterns and meditation bell settings"></a>
-  <a href="docs/screenshots/timer.png"><img src="docs/screenshots/timer.png" width="200" alt="Active breathing session with the flower countdown and bell controls"></a>
-  <a href="docs/screenshots/music.png"><img src="docs/screenshots/music.png" width="200" alt="Music player with audio file and YouTube import buttons"></a>
+  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="234" alt="Purrvana home screen with Tanner at sunset and the Breathe button"></a>
+  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="234" alt="Breathing patterns, custom timing and bell settings"></a>
+  <a href="docs/screenshots/timer.png"><img src="docs/screenshots/timer.png" width="234" alt="Flower countdown with breathing and bell controls"></a>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/music.png"><img src="docs/screenshots/music.png" width="234" alt="Music player with the track title, artist, playback controls and import buttons"></a>
+  <a href="docs/screenshots/search.png"><img src="docs/screenshots/search.png" width="234" alt="Library search showing titles, artists and audio or YouTube labels"></a>
 </p>
 
 ## Music and saved tracks

@@ -5,7 +5,7 @@ Open the gear on the home screen and choose **Settings → Character → Import 
 - **GLB** — Use a seated model with Y up and the face toward +Z. Optional nodes named `Breath`, `Head` and `Tail` control torso, nod and sway. The app uses the default scene and adds breathing motion. Without a Breath node the model moves as a unit.
 - **VRM** — The importer uses the humanoid skeleton to pose limbs and the blink expression to close eyes when available. Results depend on body proportions, clothes, rig and spring bones. Automatic posing is experimental.
 
-Use one self-contained file up to 25 MB with embedded PNG or JPEG textures. The importer rejects external assets and unsupported compression. See the [character authoring skill](../.agents/skills/purrvana-character/SKILL.md) for the modeling guide.
+Use one self-contained file up to 25 MB with embedded PNG or JPEG textures. The importer rejects external assets and unsupported compression. See the [latest character authoring skill](https://github.com/tannerspaw/purrvana/blob/main/.agents/skills/purrvana-character/SKILL.md) for the modeling guide.
 
 ## Development
 

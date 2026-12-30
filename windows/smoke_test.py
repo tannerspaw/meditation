@@ -1,12 +1,11 @@
 """Smoke-test the Windows package with desktop Chromium and mouse input."""
 from pathlib import Path
 from shutil import which
+import sys
+from zipfile import ZipFile
 import struct
 import zlib
 from playwright.sync_api import sync_playwright
-
-bundle = Path('build/Purrvana.exe').read_bytes()
-assert bundle.startswith(b'MZ')
 
 def unpack(name):
     # .NET 8 bundle entries end with a type byte and a length-prefixed path.
@@ -18,11 +17,20 @@ def unpack(name):
     assert len(data) == size and data.startswith(b'MZ'), name
     return data
 
-for dll in ('Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll',
-            'WebView2Loader.dll', 'System.Private.CoreLib.dll'):
-    unpack(dll)
 assets = Path('build/windows-assets')
-assembly = unpack('Purrvana.dll')
+if '--tauri' in sys.argv:
+    with ZipFile('build/Purrvana-Windows-Tauri-x64.zip') as archive:
+        assembly = archive.read('Purrvana.exe')
+        assert assembly.startswith(b'MZ')
+        if b'WebView2Loader.dll\0' in assembly:
+            assert archive.read('WebView2Loader.dll').startswith(b'MZ')
+else:
+    bundle = Path('build/Purrvana.exe').read_bytes()
+    assert bundle.startswith(b'MZ')
+    for dll in ('Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll',
+                'WebView2Loader.dll', 'System.Private.CoreLib.dll'):
+        unpack(dll)
+    assembly = unpack('Purrvana.dll')
 mime = {'Purrvana.html':'text/html; charset=utf-8', 'sky.png':'image/png', 'loop.ogg':'audio/ogg'}
 for name in mime:
     assert (assets/name).read_bytes() in assembly

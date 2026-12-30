@@ -1,0 +1,42 @@
+name: Purrvana single EXE test
+on:
+  push:
+    branches: [test-purrvana-tauri-msvc]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "s"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python build.py --windows-tauri
+      - name: Check standalone startup
+        shell: pwsh
+        run: |
+          Expand-Archive build/Purrvana-Windows-Tauri-x64.zip standalone
+          if ((Get-ChildItem standalone).Count -ne 1) { throw 'Not standalone' }
+          $exe = (Resolve-Path standalone/Purrvana.exe).Path
+          (Get-FileHash $exe).Hash
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9621"
+          $process = Start-Process $exe -WorkingDirectory (Resolve-Path standalone).Path -PassThru
+          Start-Sleep 12
+          $process.Refresh()
+          if ($process.HasExited -or !$process.MainWindowHandle -or !$process.Responding) { throw 'Startup failed' }
+          python -m pip install -q websocket-client
+          python windows/uicheck.py
+          $result = $LASTEXITCODE
+          $process.CloseMainWindow()
+          $process.WaitForExit(5000)
+          exit $result
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Purrvana-Windows-x64
+          path: standalone/Purrvana.exe
+          retention-days: 2

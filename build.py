@@ -19,12 +19,13 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--android-assets', type=Path)
 parser.add_argument('--linux-assets', type=Path)
 parser.add_argument('--windows', action='store_true')
+parser.add_argument('--windows-tauri', action='store_true')
 args = parser.parse_args()
 assets = args.android_assets
 loop = read('loop.js')
 Path('Purrvana.html').write_text(assemble(loop), encoding='utf-8')
 desktops = []
-if args.windows:
+if args.windows or args.windows_tauri:
     desktops.append((Path('build/windows-assets'), 'Purrvana.html'))
 if args.linux_assets:
     desktops.append((args.linux_assets, 'index.html'))
@@ -49,3 +50,6 @@ if assets or desktops:
 if args.windows:
     from windows.build import publish
     publish()
+if args.windows_tauri:
+    from windows.build import publish_tauri
+    publish_tauri()

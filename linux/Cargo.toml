@@ -8,8 +8,14 @@ build = "build.rs"
 tauri-build = "2"
 
 [dependencies]
-webkit2gtk = "3"
 tauri = { version = "2", default-features = false, features = ["wry","custom-protocol"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = "3"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_UI_Shell","Win32_System_Com"] }
 
 [profile.release]
 opt-level = 1

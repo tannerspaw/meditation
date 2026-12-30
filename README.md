@@ -2,13 +2,17 @@
 
 A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android, Windows and Linux apps bundle the web app and its local audio.
 
-## Download Purrvana 1.1.9
+## Download Purrvana 1.2.0
 
-- [Windows x64 · Tauri ZIP](https://github.com/tannerspaw/purrvana/releases/download/v1.1.9/Purrvana-1.1.9-Windows-Tauri-x64.zip)
-- [Android · APK](https://github.com/tannerspaw/purrvana/releases/download/v1.1.9/Purrvana-1.1.9.apk)
-- [Linux x86-64 · AppImage](https://github.com/tannerspaw/purrvana/releases/download/v1.1.9/Purrvana-1.1.9-x86_64.AppImage)
+- [Windows x64 · Tauri ZIP](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0-Windows-Tauri-x64.zip)
+- [Android · APK](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0.apk)
+- [Linux x86-64 · AppImage](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0-x86_64.AppImage)
 
 Choose **Settings → Character → Import character** to add a seated GLB or try automatic posing with a humanoid VRM. Purrvana saves the model and your selection on this device. See the [character guide](docs/characters.md) for supported files and the authoring skill.
+
+**Android upgrade notice** — Version 1.2.0 uses a new signing key. Android requires uninstalling 1.1.9 or earlier first, which erases app data. Keep copies of imported files and save your YouTube links before uninstalling. Purrvana Test is a separate app.
+
+In **Breathe**, each phase now counts up from 1. Turn off **Count up each phase** to count down. The app remembers your choice on this device.
 
 ## Screenshots
 
@@ -53,7 +57,9 @@ See the [Windows Tauri build guide](windows/TAURI.md) to build from source. The 
 
 Use a Linux shell with JDK 17 or 21, Python 3, zip, unzip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory or set `ANDROID_JAR` and `BUILD_TOOLS` directly.
 
-Run `./android/build.sh` to build and verify `build/Purrvana.apk`. The script generates a local testing key in `build/test.keystore` on first use. Keep that file private and reuse it for compatible test updates. Use a separate release key for distribution.
+Run `./android/build.sh` to build and verify `build/Purrvana.apk`. The script generates a local testing key in `build/test.keystore` on first use. Keep that file private and reuse it for compatible test updates.
+
+For a release, set `PURRVANA_KEYSTORE` and `PURRVANA_PASSWORD_FILE` to private files outside the checkout and run `bash android/build.sh --release`. This checks the signing certificate against the 1.2.0 fingerprint before signing. Store an encrypted backup of the keystore separately from its password.
 
 The app targets Android 15 and requires Android 8.0 or newer, OpenGL ES 3 and an up-to-date Android System WebView. It uses the Android document picker for audio imports. Back dismisses the open panel, ends an active session, or exits the app.
 

@@ -3,6 +3,11 @@ const guide=(()=>{
 const el=id=>document.getElementById(id),ui=el('breathUI'),open=el('openGuide'),form=el('setup'),session=el('session'),cues=el('cues'),mute=el('muteGuide'),buttons=[...el('patterns').children],inputs=[...el('numbers').querySelectorAll('input')],flower=el('bloom')
 flower.innerHTML=Array.from({length:12},(_,i)=>'<use href="#petal" transform="rotate('+i*30+')"/>').join('')
 let selected=0,stages=[],cycle=0,active=false,audio,bus,epoch=0,pausedAt=0,next=0,index=0,job,previous='',level=0,mix=0,shift=0
+const countUp=el('countUp'), countKey='purrvana.breathe.countUp'
+try{countUp.checked=localStorage.getItem(countKey)!=='false'}catch{}
+countUp.onchange=()=>{
+ try{localStorage.setItem(countKey,String(countUp.checked))}catch{}
+}
 const values=()=>[[4,7,8],[4,4,4],[7,0,7],inputs.map(i=>i.valueAsNumber)][selected]
 function choose(i){
 selected=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
@@ -106,7 +111,8 @@ let {kind,len}=stage,f=position/len
 level=kind===1?1:.5+(kind===0?-.5:.5)*Math.cos(Math.PI*f)
 let label=['Inhale','Hold','Exhale'][kind]
 if(label!==previous){el('direction').textContent=label;previous=label}
-let number=String(Math.ceil(len-position));if(el('seconds').textContent!==number)el('seconds').textContent=number
+const number=String(countUp.checked?Math.floor(position)+1:Math.ceil(len-position))
+if(el('seconds').textContent!==number)el('seconds').textContent=number
 // Keep the flower open during a hold. Session time stops when paused.
 const angle=reducedMotion.matches?0:(elapsed*3)%360
 flower.setAttribute('transform','rotate('+angle+') scale('+(.61+.41*level)+')')

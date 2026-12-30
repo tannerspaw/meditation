@@ -4,6 +4,7 @@
 *.apk
 *.keystore
 *.jks
+*.p12
 
 /windows/bin/
 /windows/obj/

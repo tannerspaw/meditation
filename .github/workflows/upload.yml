@@ -1,0 +1,17 @@
+name: Add Purrvana Windows Tauri ZIP
+on:
+  push:
+    branches: [publish-purrvana-118-tauri-zip]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: sha256sum -c checksums
+      - run: gh release upload v1.1.8 Purrvana-1.1.8-Windows-Tauri-x64.zip
+        env:
+          GH_TOKEN: ${{ github.token }}

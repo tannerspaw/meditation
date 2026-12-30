@@ -11,4 +11,4 @@ Use one self-contained file up to 25 MB with embedded PNG or JPEG textures. The 
 
 The checked-in loader shares Three.js r160 with the scene. It includes GLTFLoader from Three.js and @pixiv/three-vrm 2.1.0. Their license notices are in the bundle. No CDN is used. To regenerate it, run `npm ci` and `node bundle.cjs` in `tools/avatars`.
 
-Build the APK with `bash android/build.sh` and run `python tests/characters.py` with Chromium and Python Playwright installed. The test generates Maple locally. For a manual check, run `python .agents/skills/purrvana-character/scripts/maple.py Maple.glb` and import that file on the device. Verify the About link opens the system browser and that returning to the app preserves the selected character.
+Build the APK with `bash android/build.sh` and run `python tests/characters.py` with Chromium and Python Playwright installed. For a manual check, import the same [Rhapsody model](../.agents/skills/purrvana-character/Rhapsody.glb) used by the test on your device. Verify the About link opens the system browser and that returning to the app preserves the selected character.

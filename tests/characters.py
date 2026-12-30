@@ -1,15 +1,13 @@
 """Exercise the actual APK page with a simulated Android viewport and no network."""
 from pathlib import Path
 from shutil import which
-from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 import os, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 kit=Path('.agents/skills/purrvana-character/scripts')
-with TemporaryDirectory() as tmp, ZipFile('build/Purrvana.apk') as apk, sync_playwright() as pw:
-    model=Path(tmp)/'Maple.glb'
-    subprocess.run([sys.executable,'-B',kit/'maple.py',model],check=True)
+with ZipFile('build/Purrvana.apk') as apk, sync_playwright() as pw:
+    model=kit.parent/'Rhapsody.glb'
     subprocess.run([sys.executable,kit/'check.py',model],check=True)
     browser=pw.chromium.launch(executable_path=which('chromium'),args=['--enable-unsafe-swiftshader','--mute-audio'])
     page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce')
@@ -34,14 +32,14 @@ with TemporaryDirectory() as tmp, ZipFile('build/Purrvana.apk') as apk, sync_pla
     page.set_input_files('#avatarFile',model)
     page.wait_for_function('!!avatars.root() && !preferences.open')
     assert page.evaluate('!boy.visible&&!tail.visible&&!tip.visible')
-    capture('Maple-Home')
+    capture('Rhapsody-Home')
     settings()
-    capture('Maple-Settings')
+    capture('Rhapsody-Settings')
     page.tap('#preferences .cross')
     page.tap('#openGuide')
-    assert page.inner_text('#breathTitle')=='Breathe with Maple'
+    assert page.inner_text('#breathTitle')=='Breathe with Rhapsody'
     page.tap('#startGuide')
-    capture('Maple-Breathe')
+    capture('Rhapsody-Breathe')
     page.tap('#orb')
     page.wait_for_function('!playing')
     page.tap('#orb')

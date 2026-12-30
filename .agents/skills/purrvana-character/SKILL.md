@@ -10,21 +10,22 @@ Deliver a usable, self-contained binary glTF 2.0 file named after the character,
 ## Create a character
 
 1. Use the requested species, colors, clothing and distinctive features. If unspecified, choose an original design. Preserve the user's supplied references and ownership constraints. Aim for a readable silhouette, peaceful closed eyes, relaxed hands, and a stable seated pose.
-2. Resolve paths relative to this skill. Copy scripts/character.py and scripts/maple.py into a working folder. Rename the recipe, change its geometry, colors and final save call, and leave the installed sample intact. Design new features rather than recoloring Maple unless the user requests a variant.
+2. Resolve paths relative to this skill. Copy `scripts/character.py` and `scripts/rhapsody.py` into a working folder. Include `scripts/occlusion.js` for optional ambient shading. Rename the recipe and change its geometry, colors, scene name and default output filename. Leave the bundled sample intact. Design original features unless the user requests a Rhapsody variant.
 3. Run the recipe with the destination GLB path as its argument. Build actual 3D shapes, verify multiple camera angles and revise anything floating or intersecting. Do not substitute a flat image. If Blender is available, custom meshes exported to the same contract also work.
 4. Run scripts/check.py on the file. This checks container structure, geometry budgets and motion names. Also run Khronos glTF Validator if available. Never claim a visual or app test that was not performed.
 5. Return the GLB, editable recipe with its helper, any preview, and the import path. Keep the source files out of the GLB. The app only needs the model.
 
 ## Example
 
-From the skill folder, run
+The bundled `Rhapsody.glb` shows a cross-legged character with relaxed hands, layered wings and separate `Seat`, `Breath` and `Head` nodes. From the skill folder, check the example and rebuild it under a separate filename.
 
 ```sh
-python3 scripts/maple.py Maple.glb
-python3 scripts/check.py Maple.glb
+python3 scripts/check.py Rhapsody.glb
+python3 scripts/rhapsody.py Rhapsody-rebuilt.glb
+python3 scripts/check.py Rhapsody-rebuilt.glb
 ```
 
-The bundled Maple.glb is a reference output. On Windows, use py or python in place of python3.
+On Windows, use `py` or `python` in place of `python3`. When Node.js is available, the recipe runs `scripts/occlusion.js` to reproduce the bundled shading. Python alone generates the same geometry without ambient shading.
 
 ## Geometry and motion
 

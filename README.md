@@ -4,9 +4,9 @@ A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pau
 
 ## Download Purrvana 1.1.9
 
-- [Windows x64 · Tauri ZIP](https://github.com/tannerspaw/meditation/releases/download/v1.1.9/Purrvana-1.1.9-Windows-Tauri-x64.zip)
-- [Android · APK](https://github.com/tannerspaw/meditation/releases/download/v1.1.9/Purrvana-1.1.9.apk)
-- [Linux x86-64 · AppImage](https://github.com/tannerspaw/meditation/releases/download/v1.1.9/Purrvana-1.1.9-x86_64.AppImage)
+- [Windows x64 · Tauri ZIP](https://github.com/tannerspaw/purrvana/releases/download/v1.1.9/Purrvana-1.1.9-Windows-Tauri-x64.zip)
+- [Android · APK](https://github.com/tannerspaw/purrvana/releases/download/v1.1.9/Purrvana-1.1.9.apk)
+- [Linux x86-64 · AppImage](https://github.com/tannerspaw/purrvana/releases/download/v1.1.9/Purrvana-1.1.9-x86_64.AppImage)
 
 Choose **Settings → Character → Import character** to add a seated GLB or try automatic posing with a humanoid VRM. Purrvana saves the model and your selection on this device. See the [character guide](docs/characters.md) for supported files and the authoring skill.
 

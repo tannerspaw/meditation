@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@pixiv/three-vrm": "2.1.0",
+    "esbuild": "0.25.10",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "three": "0.160.1"
+  }
+}

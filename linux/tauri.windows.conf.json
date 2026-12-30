@@ -1,0 +1,4 @@
+{
+  "build": { "frontendDist": "../build/windows-assets" },
+  "bundle": { "targets": ["nsis"], "icon": ["../build/Purrvana.ico"] }
+}

@@ -26,7 +26,9 @@ function updatePause(){
  play.querySelector('span').textContent=playing?'Pause':'Resume'
  orb.setAttribute('aria-label',playing?'Pause breathing':'Resume breathing')
 }
+const prefs=document.getElementById('preferences')
 function closeSheet(){
+ if(prefs.open)prefs.close()
  if(settings.open)dismiss.click()
  if(player.open)player.close()
 }
@@ -84,7 +86,7 @@ document.addEventListener('keydown',event=>{
 })
 function syncSheets(){
  sound.setAttribute('aria-expanded',player.open)
- openGuide.inert=session.inert=player.open
+ openGuide.inert=session.inert=player.open||prefs.open
  youtubeAudio.syncPanel()
  if(!dock.hidden)setCompactVideo(!player.open)
 }
@@ -120,6 +122,7 @@ function refreshTrack(){
  transport.setAttribute('aria-label',streaming?'Pause music':'Play music')
 }
 function openMusic(){
+ if(prefs.open)prefs.close()
  if(settings.open)dismiss.click()
  player.show()
  if(current===0&&loadBundledTrack)loadBundledTrack().catch(()=>{
@@ -243,7 +246,7 @@ minimizeVideo.onclick=()=>{
 }
 function placeVideo(){
  if(dock.hidden)return
- const sheet=player.open||settings.open
+ const sheet=player.open||settings.open||prefs.open
  const wide=document.body.classList.contains('landscape')
  const active=!session.hidden
  const bodyRect=document.body.getBoundingClientRect()
@@ -269,7 +272,7 @@ function placeVideo(){
  dock.style.top=Math.max(top,Math.min(bottom,y))+'px'
 }
 grip.onpointerdown=e=>{
- if(player.open||settings.open||!e.isPrimary)return
+ if(player.open||settings.open||prefs.open||!e.isPrimary)return
  grip.setPointerCapture(e.pointerId)
  videoDrag={x:e.clientX-dock.offsetLeft,y:e.clientY-dock.offsetTop}
 }

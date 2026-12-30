@@ -69,3 +69,20 @@
 </section>
 </dialog>
 <!-- Breathing bells: Meditation bell melody — Brukowskij -->
+<button id="preferencesButton" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="preferences"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2h4l.6 2.7 2.1 1.2 2.6-.8 2 3.6-2 1.9v2.8l2 1.9-2 3.6-2.6-.8-2.1 1.2L14 22h-4l-.6-2.7-2.1-1.2-2.6.8-2-3.6 2-1.9v-2.8l-2-1.9 2-3.6 2.6.8 2.1-1.2z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<dialog id="preferences" aria-labelledby="preferencesTitle">
+<div class="sheetHandle" aria-hidden="true"></div>
+<div class="flex"><h2 id="preferencesTitle">Settings</h2><button class="cross" aria-label="Close settings" data-icon="close"></button></div>
+<h3>Character</h3>
+<div id="avatarList"></div>
+<button id="importAvatar">Import character</button>
+<input type="file" id="avatarFile" accept=".glb,.vrm,model/gltf-binary" hidden>
+<p>Choose a humanoid VRM or a GLB already posed for meditation. Up to 25 MB. Saved on this device.</p>
+<div id="avatarStatus" role="status"></div>
+<h3>About</h3>
+<a id="authorProfile" href="https://github.com/tannerspaw" target="_blank" rel="noopener noreferrer" aria-label="Purrvana by @tannerspaw on GitHub (opens in browser)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+<span>Purrvana<small>@tannerspaw on GitHub</small></span>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5v14h14v-5"/></svg>
+</a>
+</dialog>

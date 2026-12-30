@@ -490,10 +490,11 @@ canvas.onpointerup=e=>{
  if(!hit||hit.id!==e.pointerId||Math.hypot(e.clientX-hit.x,e.clientY-hit.y)>8)return
  let box=canvas.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((e.clientX-box.left)*2/box.width-1,1-(e.clientY-box.top)*2/box.height),C)
+ const subject=avatars.root()||boy
  const phoneHit=ray.intersectObject(mobile,true)[0]
- if(phoneHit&&phoneHit.distance<(ray.intersectObject(boy,true)[0]?.distance??Infinity)){openMusic();return}
- if(performance.now()-peekAt<2050)return
- if(ray.intersectObject(boy,true).length||ray.intersectObject(tail,true).length||ray.intersectObject(tip,true).length){
+ if(phoneHit&&phoneHit.distance<(ray.intersectObject(subject,true)[0]?.distance??Infinity)){openMusic();return}
+ if(subject!==boy||performance.now()-peekAt<2050)return
+ if(ray.intersectObject(subject,true).length||ray.intersectObject(tail,true).length||ray.intersectObject(tip,true).length){
  peekSide=C.position.x>=0?1:-1;peekAt=performance.now()
  }
 }

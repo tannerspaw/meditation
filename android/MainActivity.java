@@ -15,6 +15,7 @@ import java.util.ArrayList;
 
 public final class MainActivity extends Activity {
     private static final String HOME = "https://appassets.androidplatform.net/Purrvana.html";
+    private static final String PROFILE = "https://github.com/tannerspaw";
     private static final int PICK_AUDIO = 1;
     private WebView web;
     private ValueCallback<Uri[]> pending;
@@ -93,7 +94,11 @@ public final class MainActivity extends Activity {
                 }
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                return req.isForMainFrame() && !HOME.equals(req.getUrl().toString());
+                if (!req.isForMainFrame()) return false;
+                if (req.hasGesture() && HOME.equals(view.getUrl()) && PROFILE.equals(req.getUrl().toString())) {
+                    openBrowser();
+                }
+                return !HOME.equals(req.getUrl().toString());
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -102,9 +107,10 @@ public final class MainActivity extends Activity {
                 if (!HOME.equals(view.getUrl())) return false;
                 if (pending != null) pending.onReceiveValue(null);
                 pending = result;
+                boolean multiple = params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                        .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
-                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType(multiple ? "audio/*" : "*/*")
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple);
                 try {
                     startActivityForResult(pick, PICK_AUDIO);
                 } catch (ActivityNotFoundException e) {
@@ -115,6 +121,35 @@ public final class MainActivity extends Activity {
             }
         });
         web.loadUrl(HOME);
+    }
+
+    private void openBrowser() {
+        // Resolve a generic HTTPS address first so GitHub app links cannot
+        // claim this request. The probe is never opened.
+        Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.invalid/"))
+                .addCategory(Intent.CATEGORY_BROWSABLE);
+        android.content.pm.PackageManager pm = getPackageManager();
+        android.content.ComponentName preferred = probe.resolveActivity(pm);
+        ArrayList<Intent> browsers = new ArrayList<>();
+        try {
+            for (android.content.pm.ResolveInfo info : pm.queryIntentActivities(probe, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)) {
+                if (!info.activityInfo.exported) continue;
+                Intent open = new Intent(probe).setData(Uri.parse(PROFILE))
+                        .setClassName(info.activityInfo.packageName, info.activityInfo.name);
+                if (open.getComponent().equals(preferred)) {
+                    startActivity(open);
+                    return;
+                }
+                browsers.add(open);
+            }
+            if (!browsers.isEmpty()) {
+                Intent chooser = Intent.createChooser(browsers.remove(0), "Open in browser");
+                chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, browsers.toArray(new Intent[0]));
+                startActivity(chooser);
+                return;
+            }
+        } catch (ActivityNotFoundException | SecurityException ignored) {}
+        android.widget.Toast.makeText(this, "No browser available", android.widget.Toast.LENGTH_SHORT).show();
     }
 
     // WebView runs shouldInterceptRequest off the UI thread. Only resolve a

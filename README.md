@@ -2,6 +2,14 @@
 
 A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android, Windows and Linux apps bundle the web app and its local audio.
 
+## Download Purrvana 1.1.9
+
+- [Windows x64 · Tauri ZIP](https://github.com/tannerspaw/meditation/releases/download/v1.1.9/Purrvana-1.1.9-Windows-Tauri-x64.zip)
+- [Android · APK](https://github.com/tannerspaw/meditation/releases/download/v1.1.9/Purrvana-1.1.9.apk)
+- [Linux x86-64 · AppImage](https://github.com/tannerspaw/meditation/releases/download/v1.1.9/Purrvana-1.1.9-x86_64.AppImage)
+
+Choose **Settings → Character → Import character** to add a seated GLB or try automatic posing with a humanoid VRM. Purrvana saves the model and your selection on this device. See the [character guide](docs/characters.md) for supported files and the authoring skill.
+
 ## Screenshots
 
 <p align="center">
@@ -35,11 +43,11 @@ The x86-64 AppImage opens in a resizable 390 × 844 window. It uses the system W
 
 ## Windows
 
-Run `Purrvana.exe` on 64-bit Windows 10 or 11 (x64). The single executable includes .NET, the web app and local audio. It uses the system [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), already installed on most systems. On first launch .NET unpacks native libraries into its temporary cache.
+Tauri is the standard Windows build for 64-bit Windows 10 and 11. Extract the entire ZIP, keep `WebView2Loader.dll` next to `Purrvana.exe`, and run `Purrvana.exe`. It uses the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), already installed on most systems.
 
-The resizable window starts with a 390 × 844 content area in logical pixels, reduced as needed to fit the desktop. Purrvana keeps imported tracks and settings in its own WebView2 profile under `%LOCALAPPDATA%\Purrvana\WebView2`. The single-file build reuses the profile from the ZIP version.
+Close any previous build before launching Tauri. Both Windows builds use the same library and settings under `%LOCALAPPDATA%\Purrvana\WebView2`.
 
-To build, install Python 3 and the .NET 8 SDK and run `python build.py --windows` from the repository root. The first build downloads dependencies from NuGet. Run `python windows/smoke_test.py` with Playwright and Chromium installed to check `build/Purrvana.exe` and exercise the embedded UI with mouse input.
+See the [Windows Tauri build guide](windows/TAURI.md) to build from source. The older .NET wrapper remains available through `python build.py --windows`.
 
 ## Android
 

@@ -139,7 +139,7 @@ function frame(now){
  if(document.hidden)return
  const moving=fingers.size||Math.abs(A-az)+Math.abs(E-el)+Math.abs(D-dist)+Math.abs(H-target)>.001
  const peeking=now-peekAt<2000
- const panel=player.open||settings.open
+ const panel=player.open||settings.open||prefs.open
  const interval=1000/(moving||peeking?60:panel?15:30)
  if(!dirty&&!moving&&now<nextFrame-1)return
  nextFrame=(Math.abs(nextFrame-now)<interval*.5?nextFrame:now)+interval
@@ -161,7 +161,10 @@ function frame(now){
  drawDisplay()
  dirty=false
 let t=time*tau/180,b=sin(24*t+.24*sin(t*4)),speed=1-Math.exp(-dt*8)
-b=guide(b,dt);body.scale.y=1+.009*b;head.rotation.x=.038+.018*b;head.rotation.z=.013*sin(9*t)
+b=guide(b,dt)
+if(avatars.root())avatars.tick(b,t,playing?dt:0)
+else{
+body.scale.y=1+.009*b;head.rotation.x=.038+.018*b;head.rotation.z=.013*sin(9*t)
 let age=(now-peekAt)/1000
 let ease=(a,b)=>T.MathUtils.smoothstep(age,a,b)
 let peek=ease(.07,.46)*(1-ease(1.55,1.98))
@@ -176,6 +179,7 @@ g.rotation.x=.01*sin(33*t+.25*i)
 return}
 g.rotation.z=(.026*sin(39*t+i*.34)+.043*sin(17*t)+.019*sin(61*t+i))*(i<17?.25:i<63?1:i===71?.26:.56);g.rotation.x=.019*sin(33*t+i*.3)})
 wag(t)
+}
 updatePetals(time)
 dust.forEach(([p,v],i)=>{p.position.set(v.x+.31*sin(11*t+i),v.y+.18*sin(22*t+i),v.z);p.scale.setScalar(.018*(1+sin(28*t+i)))})
 az+=(A-az)*speed;el+=(E-el)*speed;dist+=(D-dist)*speed;target+=(H-target)*speed

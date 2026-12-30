@@ -89,7 +89,20 @@ sealed class Purrvana : Form
             Resize += (_, _) => UpdateVisibility();
             UpdateVisibility();
             web.NavigationStarting += (sender, args) => args.Cancel = args.Uri != Home;
-            web.NewWindowRequested += (sender, args) => args.Handled = true;
+            web.NewWindowRequested += (sender, args) =>
+            {
+                args.Handled = true;
+                if (!args.IsUserInitiated || args.Uri != "https://github.com/tannerspaw") return;
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(args.Uri)
+                        { UseShellExecute = true });
+                }
+                catch (System.ComponentModel.Win32Exception)
+                {
+                    MessageBox.Show(this, "No browser available.", Text);
+                }
+            };
             web.Navigate(Home);
         }
         catch (Exception error)

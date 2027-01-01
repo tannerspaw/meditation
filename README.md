@@ -4,7 +4,7 @@ A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pau
 
 ## Download Purrvana 1.2.0
 
-- [Windows x64 · Tauri ZIP](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0-Windows-Tauri-x64.zip)
+- [Windows x64 · Tauri ZIP](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0-Windows-x64.zip)
 - [Android · APK](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0.apk)
 - [Linux x86-64 · AppImage](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0-x86_64.AppImage)
 

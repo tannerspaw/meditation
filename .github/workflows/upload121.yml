@@ -1,0 +1,20 @@
+name: Upload Purrvana 1.2.1 packages
+on:
+  push:
+    branches: [publish-purrvana-121]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: sha256sum -c checksums
+      - name: Upload verified files to the 1.2.1 draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view v1.2.1 --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')" = 99f6ef7afc1231d1643a28afbe815b8c4a97aa71
+          gh release upload v1.2.1 Purrvana-1.2.1-Windows-x64.zip Purrvana-1.2.1.apk Purrvana-1.2.1-x86_64.AppImage

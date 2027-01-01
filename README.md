@@ -2,17 +2,17 @@
 
 A mobile breathing guide featuring Tanner, an interactive 3D scene, a tap-to-pause flower timer, and a music panel. The Android, Windows and Linux apps bundle the web app and its local audio.
 
-## Download Purrvana 1.2.0
+## Download Purrvana 1.2.1
 
-- [Windows x64 · Tauri ZIP](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0-Windows-x64.zip)
-- [Android · APK](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0.apk)
-- [Linux x86-64 · AppImage](https://github.com/tannerspaw/purrvana/releases/download/v1.2.0/Purrvana-1.2.0-x86_64.AppImage)
+- [Windows x64 · Tauri ZIP](https://github.com/tannerspaw/purrvana/releases/download/v1.2.1/Purrvana-1.2.1-Windows-x64.zip)
+- [Android · APK](https://github.com/tannerspaw/purrvana/releases/download/v1.2.1/Purrvana-1.2.1.apk)
+- [Linux x86-64 · AppImage](https://github.com/tannerspaw/purrvana/releases/download/v1.2.1/Purrvana-1.2.1-x86_64.AppImage)
 
 Choose **Settings → Character → Import character** to add a seated GLB or try automatic posing with a humanoid VRM. Purrvana saves the model and your selection on this device. See the [character guide](docs/characters.md) for supported files and the authoring skill.
 
-**Android upgrade notice** — Version 1.2.0 uses a new signing key. Android requires uninstalling 1.1.9 or earlier first, which erases app data. Keep copies of imported files and save your YouTube links before uninstalling. Purrvana Test is a separate app.
+**Android upgrade notice** — Install 1.2.1 directly over 1.2.0. Both versions use the same signing key. Android requires uninstalling 1.1.9 or earlier first, which erases app data. Keep copies of imported files and save your YouTube links before uninstalling. Purrvana Test is a separate app.
 
-In **Breathe**, each phase now counts up from 1. Turn off **Count up each phase** to count down. The app remembers your choice on this device.
+In **Breathe**, **Total** shows elapsed session time below the phase timer. It pauses with the flower and resets when you start a new session. Each phase counts up from 1 by default. Turn off **Count up each phase** to count down. The app remembers your choice on this device.
 
 ## Screenshots
 

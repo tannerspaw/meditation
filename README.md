@@ -29,6 +29,15 @@ Use **Pause** on the bottom toolbar or tap the flower to pause the session timer
   <a href="docs/screenshots/search.png"><img src="docs/screenshots/search.png" width="234" alt="Library search showing titles, artists and audio or YouTube labels"></a>
 </p>
 
+## Desktop app data and updates
+
+Purrvana stores your music library, imported characters, and preferences in a separate profile for each user. Replacing the Windows app folder or Linux AppImage leaves that profile in place, so updates normally keep your data.
+
+- **Windows** — Paste `%LOCALAPPDATA%\Purrvana\WebView2` into the File Explorer address bar. The Tauri and .NET builds share this profile.
+- **Linux** — Open `~/.local/share/com.tannerspaw.purrvana/` in your file manager. If you set `XDG_DATA_HOME`, open `$XDG_DATA_HOME/com.tannerspaw.purrvana/` instead.
+
+Clearing the profile erases local data. Keep the original audio and character files. The JSON backup covers only your custom YouTube links and their saved labels.
+
 ## Back up and restore YouTube links
 
 In **Settings → YouTube links**, choose **Backup** to save a JSON file with your custom video links and any saved titles and channel names. Choose the folder and filename in the system save dialog on Android, Windows, or Linux. Built-in tracks, audio files, and characters are excluded.
@@ -43,7 +52,7 @@ Local audio tags are read on device with [music-metadata](https://github.com/Bor
 
 Leaving Music automatically shrinks the video to 200 × 200 while playback continues. Drag the dotted handle to move it or tap the corners icon to enlarge it. Reopen Music for the full player and volume slider. The × on the video toolbar stops playback. YouTube playback requires connectivity and a video that permits embedding. Imported audio is copied into IndexedDB in the app’s local storage. The speaker and slider control YouTube separately from the meditation bell. The app remembers the level and mute state locally. Some devices may require the system volume controls.
 
-YouTube imports save the video ID and cache the title and channel from YouTube oEmbed or the embedded player. Opening Music requests missing metadata from YouTube. Offline links keep a numbered label until a lookup succeeds. Select an imported track and tap Remove twice to delete the local entry. Removing the app or clearing its storage removes the library. Keep original files as a backup. The HTML version stores its library separately per browser and origin.
+YouTube imports save the video ID and cache the title and channel from YouTube oEmbed or the embedded player. Opening Music requests missing metadata from YouTube. Offline links keep a numbered label until a lookup succeeds. Select an imported track and tap Remove twice to delete the local entry. Uninstalling the Android app or clearing its storage removes the Android library. Keep original files as a backup. The HTML version stores its library separately per browser and origin.
 
 ## Web
 
@@ -57,7 +66,7 @@ The x86-64 AppImage opens in a resizable 390 × 844 window. It uses the system W
 
 Tauri is the standard Windows build for 64-bit Windows 10 and 11. Extract the entire ZIP, keep `WebView2Loader.dll` next to `Purrvana.exe`, and run `Purrvana.exe`. It uses the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), already installed on most systems.
 
-Close any previous build before launching Tauri. Both Windows builds use the same library and settings under `%LOCALAPPDATA%\Purrvana\WebView2`.
+Close any previous build before launching Tauri.
 
 See the [Windows Tauri build guide](windows/TAURI.md) to build from source. The older .NET wrapper remains available through `python build.py --windows`.
 

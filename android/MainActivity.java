@@ -16,7 +16,8 @@ import java.util.ArrayList;
 public final class MainActivity extends Activity {
     private static final String HOME = "https://appassets.androidplatform.net/Purrvana.html";
     private static final String PROFILE = "https://github.com/tannerspaw";
-    private static final int PICK_AUDIO = 1;
+    private static final int PICK_AUDIO = 1, SAVE_LINKS = 2;
+    private String pendingBackup;
     private WebView web;
     private ValueCallback<Uri[]> pending;
     private WebMessagePort screenPort;
@@ -72,7 +73,12 @@ public final class MainActivity extends Activity {
                 screenPort.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
                     @Override public void onMessage(WebMessagePort port, WebMessage message) {
                         if (pair[0] != screenPort) return;
-                        sessionActive = "active".equals(message.getData());
+                        String value = message.getData();
+                        if (value != null && value.startsWith("backup:")) {
+                            saveLinks(value.substring(7));
+                            return;
+                        }
+                        sessionActive = "active".equals(value);
                         updateScreen();
                     }
                 });
@@ -175,8 +181,46 @@ public final class MainActivity extends Activity {
         return missing;
     }
 
+    private void backupStatus(String status) {
+        if (screenPort != null) screenPort.postMessage(new WebMessage(status));
+    }
+
+    private void saveLinks(String json) {
+        if (pendingBackup != null) return;
+        pendingBackup = json;
+        Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+                .putExtra(Intent.EXTRA_TITLE, "Purrvana-YouTube.json");
+        try {
+            startActivityForResult(save, SAVE_LINKS);
+        } catch (ActivityNotFoundException e) {
+            pendingBackup = null;
+            backupStatus("Could not open the file picker.");
+        }
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == SAVE_LINKS) {
+            String json = pendingBackup;
+            pendingBackup = null;
+            Uri uri = data == null ? null : data.getData();
+            if (result != RESULT_OK || uri == null || !"content".equals(uri.getScheme()) || json == null) {
+                backupStatus("Backup canceled.");
+                return;
+            }
+            new Thread(() -> {
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                    if (out == null) throw new IOException("No output stream");
+                    out.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                } catch (IOException | SecurityException e) {
+                    runOnUiThread(() -> backupStatus("Could not save backup. Try another location."));
+                    return;
+                }
+                runOnUiThread(() -> backupStatus("YouTube backup saved."));
+            }).start();
+            return;
+        }
         if (request != PICK_AUDIO || pending == null) return;
         ArrayList<Uri> files = new ArrayList<>();
         if (result == RESULT_OK && data != null) {

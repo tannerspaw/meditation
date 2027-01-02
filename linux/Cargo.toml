@@ -1,6 +1,6 @@
 [package]
 name = "purrvana"
-version = "1.2.2"
+version = "1.2.3"
 edition = "2021"
 build = "build.rs"
 
@@ -12,6 +12,7 @@ tauri = { version = "2", default-features = false, features = ["wry","custom-pro
 
 [target.'cfg(target_os = "linux")'.dependencies]
 webkit2gtk = "3"
+gtk = "0.19"
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"

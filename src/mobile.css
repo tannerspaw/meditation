@@ -218,7 +218,10 @@ body.landscape:has(#dock:not([hidden])) #preferencesButton{left:auto;right:16px}
 .avatarRemove{color:#ffd1c2}
 #importAvatar{width:100%;background:var(--plum);color:var(--on-green);margin-top:16px;font-size:16px;min-height:54px;border-radius:18px}
 #preferences p{font-size:14px;margin-bottom:0}
-#avatarStatus:not(:empty){margin-top:12px;color:#ffe0bc}
+.backupActions{margin-top:12px}
+.backupActions button{flex:1;background:var(--soft);border-radius:16px;font-size:16px;min-height:52px}
+#linksStatus{overflow-wrap:anywhere}
+#linksStatus:not(:empty),#avatarStatus:not(:empty){margin-top:12px;color:#ffe0bc}
 #preferences [disabled]{opacity:.6}
 #settings h2{overflow-wrap:anywhere}
 #authorProfile{display:flex;align-items:center;gap:16px;border-radius:22px;padding:15px 22px;background:#24342d;color:var(--ink);text-decoration:none;font-size:16px;font-weight:600;-webkit-tap-highlight-color:transparent}

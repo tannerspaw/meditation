@@ -1,0 +1,7 @@
+{
+  "identifier": "backup",
+  "windows": ["main"],
+  "local": true,
+  "remote": { "urls": ["https://purrvana.example/*"] },
+  "permissions": ["allow-save-links"]
+}

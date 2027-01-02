@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-save-links"
+description = "Save a YouTube JSON backup to a destination chosen in the native save dialog."
+commands.allow = ["save_links"]

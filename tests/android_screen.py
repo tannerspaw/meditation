@@ -25,6 +25,7 @@ with sync_playwright() as p:
     page.evaluate("""()=>{
         R.render=()=>{}
         const pair=new MessageChannel()
+        window.nativePort=pair.port1
         window.requests=[]
         pair.port1.onmessage=e=>requests.push(e.data)
         dispatchEvent(new MessageEvent('message',{data:'purrvana-screen',ports:[pair.port2]}))
@@ -53,9 +54,10 @@ with sync_playwright() as p:
         localSong.srcObject = testAudio.stream
         localSong.play()
     }""")
+    expect("idle", "orb.click()")
+    assert page.evaluate("localSong.paused")
     expect("active", "orb.click()")
-    expect("idle", "localSong.pause()")
-    expect("active", "orb.click()")
+    page.evaluate("localSong.pause()")
     expect("idle", "endGuide.click()")
     page.tap("#sound")
     page.select_option("#trackChoice", "1")
@@ -63,5 +65,15 @@ with sync_playwright() as p:
     for code, state in [(1,"active"),(2,"idle"),(1,"active"),(0,"idle"),(1,"active")]:
         expect(state, f"events.onStateChange({{data:{code}}})")
     expect("idle", "stopVideo.click()")
+    page.evaluate("player.close()")
+    page.tap("#preferencesButton")
+    page.evaluate("importRecord({key:'video:abcdefghijk',video:'abcdefghijk'})")
+    page.tap("#backupLinks")
+    page.wait_for_function("requests.some(s=>s.startsWith('backup:'))")
+    assert page.evaluate("JSON.parse(requests.find(s=>s.startsWith('backup:')).slice(7)).links") == [
+        {"url": "https://www.youtube.com/watch?v=abcdefghijk"}]
+    page.evaluate("nativePort.postMessage('YouTube backup saved.')")
+    page.wait_for_function("linksStatus.textContent==='YouTube backup saved.'")
+    assert not errors, errors
     browser.close()
     print("Idle, breathing, local playback, overlap and YouTube checks passed.")

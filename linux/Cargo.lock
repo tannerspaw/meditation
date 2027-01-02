@@ -2020,8 +2020,9 @@ dependencies = [
 
 [[package]]
 name = "purrvana"
-version = "1.2.2"
+version = "1.2.3"
 dependencies = [
+ "gtk",
  "tauri",
  "tauri-build",
  "webkit2gtk",

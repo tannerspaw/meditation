@@ -7,8 +7,43 @@ use tauri::WebviewWindowBuilder;
 #[cfg(target_os = "linux")]
 use webkit2gtk::{WebResourceExt, WebViewExt, URIRequestExt, URIResponseExt};
 
+mod backup;
+
+#[tauri::command]
+async fn save_links(window: tauri::WebviewWindow, json: String) -> Result<Option<String>, String> {
+    use tauri::Manager;
+    if json.len() > 5 * 1024 * 1024 {
+        return Err("Backup exceeds 5 MB.".into());
+    }
+    let downloads = window.path().download_dir().ok();
+    let (send, mut receive) = tauri::async_runtime::channel(1);
+    let owner = window.clone();
+    window.run_on_main_thread(move || {
+        let selection = backup::choose(&owner, downloads.as_deref()).map_err(|e| e.to_string());
+        let _ = send.try_send(selection);
+    }).map_err(|e| e.to_string())?;
+    let Some(mut path) = receive.recv().await.ok_or("File picker closed.")?? else {
+        return Ok(None);
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        use std::io::Write;
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true);
+        if path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("json")) {
+            // The native dialog confirmed overwriting this exact destination.
+            options.create(true).truncate(true);
+        } else {
+            path.as_mut_os_string().push(".json");
+            options.create_new(true);
+        }
+        options.open(&path)?.write_all(json.as_bytes())?;
+        Ok::<_, std::io::Error>(Some(path.display().to_string()))
+    }).await.map_err(|e| e.to_string())?.map_err(|e| e.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![save_links])
         .setup(setup)
         .run(tauri::generate_context!())
         .expect("Unable to start Purrvana");

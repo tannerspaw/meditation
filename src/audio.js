@@ -106,6 +106,7 @@ if(location.origin==='https://appassets.androidplatform.net'){
  window.addEventListener('message',event=>{
   if(event.data!=='purrvana-screen'||(event.source&&event.source!==window)||!event.ports.length)return
   screenPort=event.ports[0]
+  screenPort.onmessage=e=>{$id('linksStatus').textContent=e.data}
   syncScreen()
  })
 }

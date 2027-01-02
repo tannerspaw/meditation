@@ -511,7 +511,7 @@ fingers.set(e.pointerId,e)}
 canvas.onwheel=e=>{zoom(Math.exp(e.deltaY*.001))}
 home.onclick=()=>{setView(false);A=Math.round(A/tau)*tau+.08;E=.088;zoom(5.88/D)}
 near.onclick=()=>{setView(true);E=.018;zoom(2.42/D)}
-play.onclick=()=>{playing=!playing;last=performance.now();dirty=true;updatePause()}
+play.onclick=()=>{playing=!playing;last=performance.now();dirty=true;updatePause();syncSessionMusic()}
 canvas.addEventListener('webglcontextrestored',()=>{dirty=true})
 document.addEventListener('visibilitychange',()=>{last=performance.now();dirty=true})
 

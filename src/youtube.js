@@ -66,6 +66,7 @@ const youtubeAudio=(()=>{
  }
  function syncPlayback(state){
   syncTime()
+  if(state===1||state===0||state===-1)resumeVideo=false
   videoPlaying=state===1
   syncScreen()
   const active=state===1||state===3 // Playing or buffering
@@ -82,7 +83,22 @@ const youtubeAudio=(()=>{
   clearTimeout(noticeTimer)
   noticeTimer=setTimeout(()=>warning.hidden=true,4000)
  }
+ let resumeVideo=false
+ function syncSession(){
+  if(!ready)return
+  try{
+   if(!playing){
+    const state=controller.getPlayerState()
+    resumeVideo=state===1||state===3
+    if(resumeVideo)controller.pauseVideo()
+   }else if(resumeVideo){
+    resumeVideo=false
+    controller.playVideo()
+   }
+  }catch{resumeVideo=false;playbackHint()}
+ }
  function togglePlayback(){
+  resumeVideo=false
   if(!ready)return
   try{
    const state=controller.getPlayerState()
@@ -214,6 +230,7 @@ const youtubeAudio=(()=>{
   document.head.append(script)
  }
  function detach(){
+  resumeVideo=false
   issue.hidden=true
   clearInterval(progressTimer)
   scrubbing=false
@@ -238,5 +255,5 @@ const youtubeAudio=(()=>{
   old?.remove()
  }
  render()
- return {attach,detach,syncPanel}
+ return {attach,detach,syncPanel,syncSession}
 })()

@@ -172,16 +172,37 @@ async function prepareLocal(row){
  loadingAudio=request
  try{await request}finally{if(loadingAudio===request)loadingAudio=null}
 }
+// A session pause can arrive while a track is still loading.
+let pendingPlay=null,resumeLocal=false
+function syncSessionMusic(){
+ if(!playing){
+  resumeLocal=!!pendingPlay||(!localSong.paused&&!localSong.ended)
+  pendingPlay=null
+  if(resumeLocal)localSong.pause()
+ }else if(resumeLocal){
+  resumeLocal=false
+  playSong()
+ }
+ youtubeAudio.syncSession()
+}
 async function playSong(){
+ const request=pendingPlay={}
  msg.textContent=''
  try{
   const row=tracks[current]
   if(!localSong.src)await prepareLocal(row)
-  if(row===tracks[current]&&localSong.src)await localSong.play()
- }catch(e){if(e.name!=='AbortError')msg.textContent='Could not play this file. Try another audio format.'}
+  if(request===pendingPlay&&row===tracks[current]&&localSong.src)await localSong.play()
+ }catch(e){
+  if(request===pendingPlay&&e.name!=='AbortError')msg.textContent='Could not play this file. Try another audio format.'
+ }finally{if(request===pendingPlay)pendingPlay=null}
 }
-transport.onclick=()=>localSong.paused?playSong():localSong.pause()
+transport.onclick=()=>{
+ resumeLocal=false
+ if(localSong.paused)playSong()
+ else{pendingPlay=null;localSong.pause()}
+}
 function selectTrack(i,autoplay=true){
+ pendingPlay=null;resumeLocal=false
  if(!loadBundledTrack&&current===0)initialSrc??=localSong.src
  loadingAudio=null
  localSong.pause()

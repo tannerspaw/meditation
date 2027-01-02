@@ -19,14 +19,15 @@ Use **Pause** on the bottom toolbar or tap the flower to pause the session timer
 ## Screenshots
 
 <p align="center">
-  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="234" alt="Purrvana home screen with Tanner at sunset and the Breathe button"></a>
-  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="234" alt="Breathing patterns, custom timing and bell settings"></a>
-  <a href="docs/screenshots/timer.png"><img src="docs/screenshots/timer.png" width="234" alt="Flower countdown with breathing and bell controls"></a>
+  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="234" alt="Tanner at sunset with the Breathe button and Settings gear"></a>
+  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="234" alt="Breathing patterns with phase counting and bell controls"></a>
+  <a href="docs/screenshots/timer.png"><img src="docs/screenshots/timer.png" width="234" alt="Flower timer showing the hold phase and 45 seconds of total session time"></a>
 </p>
 
 <p align="center">
   <a href="docs/screenshots/music.png"><img src="docs/screenshots/music.png" width="234" alt="Music player with the track title, artist, playback controls and import buttons"></a>
   <a href="docs/screenshots/search.png"><img src="docs/screenshots/search.png" width="234" alt="Library search showing titles, artists and audio or YouTube labels"></a>
+  <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="234" alt="Settings with character selection and YouTube link backup and restore"></a>
 </p>
 
 ## Desktop app data and updates
